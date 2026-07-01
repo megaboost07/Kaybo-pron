@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="KAYBO - Premium streaming platform for immersive video and photo content. Discover curated media experiences.">
+  <meta name="keywords" content="streaming, video, photos, entertainment, KAYBO">
+  <meta name="author" content="KAYBO">
+  <meta name="theme-color" content="#050505">
+  <meta property="og:title" content="KAYBO - Immersive Streaming">
+  <meta property="og:description" content="Discover premium video and photo content on KAYBO.">
+  <meta property="og:type" content="website">
+  <title>indian sexy girls hindi pron xxx video & kaybo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <style>
+    /* ============================================================
+       KAYBO - GLOBAL STYLES
+       ============================================================ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg-primary: #050505; --bg-secondary: #141414; --bg-card: #1a1a1a;
+      --text-primary: #ffffff; --text-secondary: #888888; --text-muted: #555555;
+      --accent: #FF6B35; --accent-hover: #e55a2b; --border: #2a2a2a;
+      --success: #4CAF50; --error: #f44336; --warning: #FF9800;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    }
+    [data-theme="light"] {
+      --bg-primary: #f5f5f5; --bg-secondary: #e8e8e8; --bg-card: #ffffff;
+      --text-primary: #111111; --text-secondary: #555555; --text-muted: #999999;
+      --border: #d0d0d0;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans); background: var(--bg-primary);
+      color: var(--text-primary); overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { border: none; background: none; cursor: pointer; font-family: inherit; color: inherit; }
+    img { max-width: 100%; display: block; }
+    ul, ol { list-style: none; }
+    input, textarea, select { font-family: inherit; outline: none; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    [data-theme="light"] ::-webkit-scrollbar-thumb { background: #aaa; }
+
+    /* ============================================================
+       CUSTOM CURSOR (Desktop)
+       ============================================================ */
+    .custom-cursor {
+      position: fixed; width: 8px; height: 8px; background: #fff;
+      border-radius: 50%; pointer-events: none; z-index: 99999;
+      transition: width 0.3s, height 0.3s, background 0.3s, opacity 0.3s;
+      transform: translate(-50%, -50%); mix-blend-mode: difference;
+    }
+    .custom-cursor.hovering { width: 40px; height: 40px; background: rgba(255,255,255,0.3); border: 2px solid #fff; }
+    @media (max-width: 768px) { .custom-cursor { display: none; } }
+
+    /* ============================================================
+       LOADING SPINNER
+       ============================================================ */
+    .loader-overlay {
+      position: fixed; inset: 0; background: var(--bg-primary); z-index: 20000;
+      display: flex; align-items: center; justify-content: center; flex-direction: column;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    .loader-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-spinner {
+      width: 48px; height: 48px; border: 3px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-text { margin-top: 16px; font-size: 12px; color: var(--text-secondary); letter-spacing: 2px; text-transform: uppercase; }
+
+    /* ============================================================
+       TOAST NOTIFICATIONS
+       ============================================================ */
+    .toast-container {
+      position: fixed; top: 80px; right: 20px; z-index: 30000;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .toast {
+      padding: 14px 20px; border-radius: 2px; font-size: 13px; font-weight: 500;
+      color: #fff; transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      min-width: 260px; max-width: 360px; word-break: break-word;
+    }
+    .toast.show { transform: translateX(0); }
+    .toast-success { background: var(--success); }
+    .toast-error { background: var(--error); }
+    .toast-warning { background: var(--warning); color: #000; }
+
+    /* ============================================================
+       AGE VERIFICATION OVERLAY
+       ============================================================ */
+    .age-overlay {
+      position: fixed; inset: 0; background: rgba(5,5,5,0.98);
+      z-index: 25000; display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    .age-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .age-box {
+      text-align: center; max-width: 480px; padding: 40px 30px;
+      border: 1px solid var(--border);
+    }
+    .age-icon {
+      width: 64px; height: 64px; border: 2px solid var(--accent);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px; font-family: var(--font-serif); font-size: 28px;
+      color: var(--accent);
+    }
+    .age-title {
+      font-family: var(--font-serif); font-size: 32px; font-weight: 400;
+      margin-bottom: 12px; letter-spacing: 1px;
+    }
+    .age-subtitle { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 8px; }
+    .age-warning { font-size: 12px; color: var(--error); margin-bottom: 32px; }
+    .age-buttons { display: flex; gap: 16px; justify-content: center; }
+    .age-btn {
+      padding: 14px 36px; font-size: 13px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 2px; border-radius: 2px; transition: all 0.3s ease;
+    }
+    .age-btn-enter { background: var(--accent); color: #fff; }
+    .age-btn-enter:hover { background: var(--accent-hover); transform: translateY(-2px); }
+    .age-btn-exit { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
+    .age-btn-exit:hover { border-color: var(--error); color: var(--error); }
+
+    /* ============================================================
+       HEADER / NAVIGATION
+       ============================================================ */
+    .main-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 16px 24px; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.3s ease, backdrop-filter 0.3s ease;
+    }
+    .main-header.scrolled { background: rgba(5,5,5,0.85); backdrop-filter: blur(20px); }
+    [data-theme="light"] .main-header.scrolled { background: rgba(245,245,245,0.9); }
+    .header-logo {
+      font-family: var(--font-serif); font-size: 24px; font-weight: 700;
+      color: var(--text-primary); letter-spacing: 3px; cursor: pointer;
+    }
+    .header-logo span { color: var(--accent); }
+    .hamburger {
+      width: 28px; height: 20px; display: flex; flex-direction: column;
+      justify-content: space-between; cursor: pointer; z-index: 10001;
+    }
+    .hamburger span {
+      display: block; height: 2px; background: var(--text-primary);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); }
+    .hamburger.active span:nth-child(2) { transform: rotate(-45deg) translate(0px, 0px); }
+
+    /* ============================================================
+       NAVIGATION DRAWER
+       ============================================================ */
+    .nav-drawer {
+      position: fixed; inset: 0; z-index: 9999; visibility: hidden; pointer-events: none;
+    }
+    .nav-drawer.active { visibility: visible; pointer-events: all; }
+    .nav-panel {
+      position: absolute; right: 0; top: 0; bottom: 0; width: 100%; max-width: 500px;
+      background: var(--bg-primary); border-left: 1px solid var(--border);
+      transform: translateX(100%); transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex; flex-direction: column; justify-content: center; padding: 60px 50px;
+    }
+    .nav-drawer.active .nav-panel { transform: translateX(0); }
+    .nav-overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.5);
+      opacity: 0; transition: opacity 0.5s ease;
+    }
+    .nav-drawer.active .nav-overlay { opacity: 1; }
+    .nav-link {
+      font-family: var(--font-serif); font-size: 42px; font-weight: 400;
+      color: var(--text-primary); padding: 12px 0; display: block;
+      transition: color 0.3s ease, transform 0.3s ease; opacity: 0; transform: translateY(40px);
+    }
+    .nav-link:hover { color: var(--text-secondary); transform: translateX(10px); }
+    .nav-link::after {
+      content: ''; display: block; height: 1px; background: var(--border);
+      margin-top: 8px; transform: scaleX(0); transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .nav-link:hover::after { transform: scaleX(1); }
+    .nav-drawer.active .nav-link { opacity: 1; transform: translateY(0); transition: opacity 0.6s ease, transform 0.6s ease, color 0.3s ease; }
+    .nav-drawer.active .nav-link:nth-child(1) { transition-delay: 0.15s; }
+    .nav-drawer.active .nav-link:nth-child(2) { transition-delay: 0.22s; }
+    .nav-drawer.active .nav-link:nth-child(3) { transition-delay: 0.29s; }
+    .nav-drawer.active .nav-link:nth-child(4) { transition-delay: 0.36s; }
+    .nav-drawer.active .nav-link:nth-child(5) { transition-delay: 0.43s; }
+    .nav-drawer.active .nav-link:nth-child(6) { transition-delay: 0.50s; }
+    .nav-footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ============================================================
+       SIDEBAR MENU (SETTINGS)
+       ============================================================ */
+    .sidebar-drawer {
+      position: fixed; inset: 0; z-index: 9998; visibility: hidden; pointer-events: none;
+    }
+    .sidebar-drawer.active { visibility: visible; pointer-events: all; }
+    .sidebar-panel {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 320px;
+      background: var(--bg-secondary); border-right: 1px solid var(--border);
+      transform: translateX(-100%); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      padding: 80px 24px 24px; overflow-y: auto;
+    }
+    .sidebar-drawer.active .sidebar-panel { transform: translateX(0); }
+    .sidebar-overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.4);
+      opacity: 0; transition: opacity 0.4s ease;
+    }
+    .sidebar-drawer.active .sidebar-overlay { opacity: 1; }
+    .sidebar-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 2px; color: var(--text-muted); margin-bottom: 16px;
+    }
+    .sidebar-section { margin-bottom: 32px; }
+    .sidebar-option {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+      cursor: pointer; transition: color 0.2s;
+    }
+    .sidebar-option:hover { color: var(--accent); }
+    .sidebar-option-label { font-size: 14px; }
+    .toggle-switch {
+      width: 44px; height: 24px; background: var(--border);
+      border-radius: 12px; position: relative; transition: background 0.3s;
+    }
+    .toggle-switch.active { background: var(--accent); }
+    .toggle-switch::after {
+      content: ''; position: absolute; width: 20px; height: 20px;
+      background: #fff; border-radius: 50%; top: 2px; left: 2px;
+      transition: transform 0.3s;
+    }
+    .toggle-switch.active::after { transform: translateX(20px); }
+    .lang-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .lang-btn {
+      padding: 10px; font-size: 12px; border: 1px solid var(--border);
+      border-radius: 2px; text-align: center; transition: all 0.2s;
+      color: var(--text-secondary);
+    }
+    .lang-btn:hover { border-color: var(--text-primary); color: var(--text-primary); }
+    .lang-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .sidebar-link {
+      display: block; padding: 10px 0; font-size: 13px; color: var(--text-secondary);
+      transition: color 0.2s;
+    }
+    .sidebar-link:hover { color: var(--text-primary); }
+
+    /* ============================================================
+       BOTTOM NAVIGATION (Mobile)
+       ============================================================ */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(5,5,5,0.95); backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border); display: none;
+    }
+    [data-theme="light"] .bottom-nav { background: rgba(245,245,245,0.95); }
+    .bottom-nav-inner {
+      display: flex; justify-content: space-around; align-items: center; padding: 8px 0;
+    }
+    .bottom-nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 6px 16px; color: var(--text-muted); transition: color 0.2s;
+      font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .bottom-nav-item.active { color: var(--accent); }
+    .bottom-nav-item svg { width: 22px; height: 22px; }
+    @media (max-width: 768px) {
+      .bottom-nav { display: block; }
+      .main-header { padding: 12px 16px; }
+      .header-logo { font-size: 20px; }
+    }
+
+    /* ============================================================
+       HERO SECTION
+       ============================================================ */
+    .hero-section {
+      position: relative; width: 100%; height: 100vh; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-video-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; z-index: 0;
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(5,5,5,0.3) 0%, rgba(5,5,5,0.1) 40%, rgba(5,5,5,0.6) 80%, var(--bg-primary) 100%);
+      z-index: 1;
+    }
+    .hero-content {
+      position: relative; z-index: 2; text-align: center; padding: 0 20px;
+      max-width: 900px;
+    }
+    .hero-title {
+      font-family: var(--font-serif); font-size: clamp(36px, 8vw, 72px);
+      font-weight: 400; line-height: 1.1; margin-bottom: 16px;
+      letter-spacing: 2px; opacity: 0; transform: translateY(40px);
+    }
+    .hero-title.visible { opacity: 1; transform: translateY(0); transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
+    .hero-subtitle {
+      font-size: 13px; font-weight: 500; text-transform: uppercase;
+      letter-spacing: 4px; color: var(--text-secondary); opacity: 0; transform: translateY(20px);
+    }
+    .hero-subtitle.visible { opacity: 1; transform: translateY(0); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s; }
+    .hero-scroll-indicator {
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+      z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px;
+      opacity: 0.6;
+    }
+    .hero-scroll-indicator span { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; }
+    .scroll-line {
+      width: 1px; height: 40px; background: linear-gradient(to bottom, #fff, transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse { 0%, 100% { opacity: 0.3; transform: scaleY(0.6); } 50% { opacity: 1; transform: scaleY(1); } }
+
+    /* ============================================================
+       BANNER SECTION
+       ============================================================ */
+    .banner-section { padding: 20px 24px 0; max-width: 1400px; margin: 0 auto; }
+    .banner-container {
+      position: relative; width: 100%; aspect-ratio: 16/9; max-height: 500px;
+      border-radius: 12px; overflow: hidden;
+    }
+    .banner-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+    .banner-container:hover .banner-img { transform: scale(1.03); }
+    .banner-content {
+      position: absolute; bottom: 0; left: 0; right: 0; padding: 60px 40px 40px;
+      background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%);
+    }
+    .banner-btn {
+      display: inline-block; padding: 14px 32px; background: var(--accent); color: #fff;
+      font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px;
+      border-radius: 2px; transition: all 0.3s ease;
+    }
+    .banner-btn:hover { background: var(--accent-hover); transform: translateY(-2px); }
+    @media (max-width: 768px) {
+      .banner-section { padding: 12px 12px 0; }
+      .banner-content { padding: 40px 20px 20px; }
+      .banner-btn { padding: 10px 20px; font-size: 11px; }
+    }
+
+    /* ============================================================
+       VIDEO FEED SECTION
+       ============================================================ */
+    .video-section { padding: 60px 24px 40px; max-width: 1400px; margin: 0 auto; }
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;
+    }
+    .section-title {
+      font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+      color: var(--text-primary);
+    }
+    .section-action {
+      font-size: 12px; color: var(--text-secondary); text-transform: uppercase;
+      letter-spacing: 1px; transition: color 0.2s;
+    }
+    .section-action:hover { color: var(--accent); }
+
+    /* ============================================================
+       VIDEO CARD
+       ============================================================ */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .video-card {
+      cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-radius: 12px; overflow: hidden; background: var(--bg-card);
+    }
+    .video-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+    .video-card-thumbnail {
+      position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden;
+      background: var(--bg-secondary);
+    }
+    .video-card-thumbnail img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s ease, opacity 0.4s ease;
+      opacity: 0;
+    }
+    .video-card-thumbnail img.loaded { opacity: 1; }
+    .video-card-thumbnail img.placeholder {
+      opacity: 0.5; filter: blur(10px); transform: scale(1.05);
+    }
+    .video-card:hover .video-card-thumbnail img { transform: scale(1.05); }
+    .video-duration {
+      position: absolute; bottom: 8px; right: 8px;
+      background: rgba(0,0,0,0.85); color: #fff; font-size: 11px;
+      font-weight: 600; padding: 3px 8px; border-radius: 2px;
+    }
+    .video-card-body { padding: 14px; }
+    .video-card-title {
+      font-size: 14px; font-weight: 600; line-height: 1.4;
+      margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden; color: var(--text-primary);
+    }
+    .video-card-meta {
+      display: flex; align-items: center; gap: 12px; font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .video-card-meta span { display: flex; align-items: center; gap: 4px; }
+    .save-btn {
+      margin-left: auto; padding: 4px; color: var(--text-muted);
+      transition: color 0.2s; display: flex; align-items: center;
+    }
+    .save-btn:hover { color: var(--accent); }
+    .save-btn.saved { color: var(--accent); }
+
+    /* ============================================================
+       LQIP (Low Quality Image Placeholder)
+       ============================================================ */
+    .lqip-container { position: relative; width: 100%; height: 100%; }
+    .lqip-blur {
+      position: absolute; inset: 0; filter: blur(20px); transform: scale(1.1);
+      opacity: 1; transition: opacity 0.5s ease;
+    }
+    .lqip-blur.hidden { opacity: 0; }
+    .lqip-full {
+      position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s ease;
+    }
+    .lqip-full.loaded { opacity: 1; }
+
+    /* ============================================================
+       DOCUMENTARY CAROUSEL
+       ============================================================ */
+    .carousel-section { padding: 60px 0; overflow: hidden; }
+    .carousel-header { padding: 0 24px; max-width: 1400px; margin: 0 auto 24px; }
+    .carousel-wrapper {
+      display: flex; gap: 20px; overflow-x: auto; padding: 0 24px 20px;
+      scroll-snap-type: x mandatory; scrollbar-width: none;
+    }
+    .carousel-wrapper::-webkit-scrollbar { display: none; }
+    .carousel-card {
+      flex: 0 0 380px; border-radius: 12px; overflow: hidden;
+      background: var(--bg-card); cursor: pointer;
+      scroll-snap-align: start; transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+    .carousel-card:hover { transform: scale(1.02); box-shadow: 0 16px 48px rgba(0,0,0,0.5); }
+    .carousel-thumb { position: relative; aspect-ratio: 16/9; overflow: hidden; }
+    .carousel-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .carousel-card:hover .carousel-thumb img { transform: scale(1.08); }
+    .carousel-play {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.3); opacity: 0; transition: opacity 0.3s ease;
+    }
+    .carousel-card:hover .carousel-play { opacity: 1; }
+    .carousel-play-icon {
+      width: 56px; height: 56px; border: 2px solid #fff; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .carousel-play-icon svg { width: 20px; height: 20px; fill: #fff; margin-left: 3px; }
+    .carousel-body { padding: 14px; }
+    .carousel-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary); }
+    .carousel-meta { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+    @media (max-width: 768px) {
+      .carousel-card { flex: 0 0 280px; }
+      .video-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    }
+
+    /* ============================================================
+       BRUTALIST FEATURED SECTION
+       ============================================================ */
+    .brutalist-container {
+      position: relative; min-height: 100vh; overflow: hidden;
+      padding: 120px 0; display: flex;
+    }
+    .brutalist-text-vertical {
+      position: sticky; top: 80px; left: 0; width: 30%;
+      font-family: var(--font-serif); font-size: clamp(60px, 12vh, 140px);
+      font-weight: 300; color: var(--text-primary); opacity: 0.08;
+      line-height: 1; writing-mode: vertical-rl; text-orientation: mixed;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none; user-select: none;
+    }
+    .brutalist-grid {
+      width: 70%; display: grid;
+      grid-template-columns: repeat(2, 1fr); gap: 20px; padding-right: 24px;
+    }
+    .brutalist-item {
+      border-radius: 12px; overflow: hidden; position: relative;
+      cursor: pointer;
+    }
+    .brutalist-item:nth-child(odd) { transform: translateY(40px); }
+    .brutalist-item img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .brutalist-item:hover img { transform: scale(1.05); }
+    .brutalist-item-overlay {
+      position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%);
+      display: flex; align-items: flex-end; padding: 20px;
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    .brutalist-item:hover .brutalist-item-overlay { opacity: 1; }
+    .brutalist-item-title { font-size: 16px; font-weight: 600; color: #fff; }
+    @media (max-width: 768px) {
+      .brutalist-container { flex-direction: column; padding: 60px 12px; }
+      .brutalist-text-vertical { display: none; }
+      .brutalist-grid { width: 100%; padding: 0; grid-template-columns: 1fr; }
+      .brutalist-item:nth-child(odd) { transform: none; }
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .site-footer {
+      background: #ffffff; color: #111; padding: 60px 24px 30px;
+      transition: background 0.3s;
+    }
+    [data-theme="light"] .site-footer { background: #e0e0e0; }
+    .footer-inner { max-width: 1400px; margin: 0 auto; }
+    .footer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; }
+    .footer-col-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 16px; color: #888; }
+    .footer-link { display: block; font-size: 12px; color: #555; padding: 4px 0; transition: color 0.2s; }
+    .footer-link:hover { color: #111; }
+    .footer-bottom { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
+    .footer-brand { font-family: var(--font-serif); font-size: 18px; font-weight: 700; letter-spacing: 2px; }
+    .footer-copyright { font-size: 11px; color: #888; }
+    @media (max-width: 768px) {
+      .footer-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+      .site-footer { padding: 40px 16px 20px; }
+    }
+
+    /* ============================================================
+       INFINITE SCROLL LOADER
+       ============================================================ */
+    .infinite-loader {
+      display: flex; align-items: center; justify-content: center; padding: 40px;
+      gap: 12px; opacity: 0; transition: opacity 0.3s;
+    }
+    .infinite-loader.visible { opacity: 1; }
+    .infinite-loader span { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ============================================================
+       EMPTY STATE
+       ============================================================ */
+    .empty-state { text-align: center; padding: 80px 20px; }
+    .empty-state svg { width: 64px; height: 64px; margin: 0 auto 16px; color: var(--text-muted); }
+    .empty-state p { font-size: 14px; color: var(--text-secondary); }
+
+    /* ============================================================
+       RESPONSIVE UTILITIES
+       ============================================================ */
+    @media (max-width: 768px) {
+      .video-section { padding: 30px 12px; }
+      .section-header { margin-bottom: 16px; }
+      .nav-link { font-size: 28px; }
+      .nav-panel { padding: 40px 24px; max-width: 100%; }
+      .carousel-section { padding: 30px 0; }
+    }
+
+    /* ============================================================
+       PAGE TRANSITION OVERLAY
+       ============================================================ */
+    .page-transition {
+      position: fixed; inset: 0; background: var(--bg-primary); z-index: 50000;
+      opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+    }
+    .page-transition.active { opacity: 1; pointer-events: all; }
+
+    /* ============================================================
+       ANIMATIONS
+       ============================================================ */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-fade-in-up { animation: fadeInUp 0.8s ease forwards; }
+    .animate-fade-in { animation: fadeIn 0.6s ease forwards; }
+  </style>
+</head>
+<body data-theme="dark">
+
+  <!-- ==================== CUSTOM CURSOR ==================== -->
+  <div class="custom-cursor" id="customCursor"></div>
+
+  <!-- ==================== PAGE TRANSITION ==================== -->
+  <div class="page-transition" id="pageTransition"></div>
+
+  <!-- ==================== LOADER ==================== -->
+  <div class="loader-overlay" id="loaderOverlay">
+    <div class="loader-spinner"></div>
+    <div class="loader-text" data-i18n="loading">Loading</div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ==================== AGE VERIFICATION ==================== -->
+  <div class="age-overlay" id="ageOverlay">
+    <div class="age-box">
+      <div class="age-icon">18</div>
+      <h2 class="age-title" data-i18n="ageTitle">Age Verification</h2>
+      <p class="age-subtitle" data-i18n="ageSubtitle">This website contains age-restricted content. You must be 18 years or older to enter.</p>
+      <p class="age-warning" data-i18n="ageWarning">By entering, you confirm you are of legal age.</p>
+      <div class="age-buttons">
+        <button class="age-btn age-btn-enter" id="ageEnter" data-i18n="enter">Enter</button>
+        <button class="age-btn age-btn-exit" id="ageExit" data-i18n="leave">Leave</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="main-header" id="mainHeader">
+    <a href="index.html" class="header-logo" onclick="navigateTo(event, 'index.html')">K<span>A</span>YBO</a>
+    <div class="hamburger" id="hamburger" onclick="toggleNavDrawer()">
+      <span></span>
+      <span></span>
+    </div>
+  </header>
+
+  <!-- ==================== NAVIGATION DRAWER ==================== -->
+  <div class="nav-drawer" id="navDrawer">
+    <div class="nav-overlay" onclick="toggleNavDrawer()"></div>
+    <div class="nav-panel">
+      <a href="index.html" class="nav-link" onclick="navigateTo(event, 'index.html')" data-i18n="navHome">Home</a>
+      <a href="photo.html" class="nav-link" onclick="navigateTo(event, 'photo.html')" data-i18n="navPhotos">Photos</a>
+      <a href="search.html" class="nav-link" onclick="navigateTo(event, 'search.html')" data-i18n="navSearch">Search</a>
+      <a href="save.html" class="nav-link" onclick="navigateTo(event, 'save.html')" data-i18n="navSaved">Saved</a>
+      <a href="about.html" class="nav-link" onclick="navigateTo(event, 'about.html')" data-i18n="navAbout">About</a>
+      <a href="#" class="nav-link" onclick="toggleSidebarDrawer(); toggleNavDrawer(); return false;" data-i18n="navSettings">Settings</a>
+      <div class="nav-footer"> KAYBO 2026. All rights reserved.</div>
+    </div>
+  </div>
+
+  <!-- ==================== SIDEBAR DRAWER ==================== -->
+  <div class="sidebar-drawer" id="sidebarDrawer">
+    <div class="sidebar-overlay" onclick="toggleSidebarDrawer()"></div>
+    <div class="sidebar-panel">
+      <div class="sidebar-section">
+        <div class="sidebar-title" data-i18n="appearance">Appearance</div>
+        <div class="sidebar-option" onclick="toggleDarkMode()">
+          <span class="sidebar-option-label" data-i18n="darkMode">Dark Mode</span>
+          <div class="toggle-switch" id="darkModeToggle"></div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title" data-i18n="language">Language</div>
+        <div class="lang-grid">
+          <button class="lang-btn active" onclick="setLanguage('en')">English</button>
+          <button class="lang-btn" onclick="setLanguage('hi')">Hindi</button>
+          <button class="lang-btn" onclick="setLanguage('bn')">Bangla</button>
+          <button class="lang-btn" onclick="setLanguage('es')">Spanish</button>
+          <button class="lang-btn" onclick="setLanguage('pt')">Portuguese</button>
+          <button class="lang-btn" onclick="setLanguage('ja')">Japanese</button>
+          <button class="lang-btn" onclick="setLanguage('ru')">Russian</button>
+          <button class="lang-btn" onclick="setLanguage('de')">German</button>
+          <button class="lang-btn" onclick="setLanguage('fr')">French</button>
+          <button class="lang-btn" onclick="setLanguage('ar')">Arabic</button>
+          <button class="lang-btn" onclick="setLanguage('id')">Indonesian</button>
+          <button class="lang-btn" onclick="setLanguage('ta')">Tamil</button>
+          <button class="lang-btn" onclick="setLanguage('te')">Telugu</button>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title" data-i18n="legal">Legal</div>
+        <a href="privacypolicy.html" class="sidebar-link" onclick="navigateTo(event, 'privacypolicy.html')">Privacy Policy</a>
+        <a href="termsconditions.html" class="sidebar-link" onclick="navigateTo(event, 'termsconditions.html')">Terms & Conditions</a>
+        <a href="disclaimer.html" class="sidebar-link" onclick="navigateTo(event, 'disclaimer.html')">Disclaimer</a>
+        <a href="18+Policy.html" class="sidebar-link" onclick="navigateTo(event, '18+Policy.html')">18+ Policy</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section class="hero-section" id="heroSection">
+    <video class="hero-video-bg" autoplay muted loop playsinline poster="https://base44.app/api/apps/69b2c580b6ba9bccc5964f50/files/mp/public/69b2c580b6ba9bccc5964f50/413a52aa0_IMG_20260630_175943.jpg">
+      <source src="https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-network-connections-27611-large.mp4" type="video/mp4">
+    </video>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1 class="hero-title" id="heroTitle" data-i18n="heroTitle"> WORLD PRON VIDEOS </h1>
+      <p class="hero-subtitle" id="heroSubtitle" data-i18n="heroSubtitle"> SEXY WOMEN PRO</p>
+    </div>
+    <div class="hero-scroll-indicator">
+      <span data-i18n="scroll">Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ==================== BANNER SECTION ==================== -->
+  <section class="banner-section" id="bannerSection" style="display:none;">
+    <div class="banner-container" id="bannerContainer" onclick="handleBannerClick()">
+      <img class="banner-img" id="bannerImage" src="" alt="Featured Banner">
+      <div class="banner-content">
+        <a href="#" class="banner-btn" id="bannerBtn" data-i18n="watchNow">Watch Now</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIDEO FEED SECTION ==================== -->
+  <section class="video-section" id="videoSection">
+    <div class="section-header">
+      <h2 class="section-title" data-i18n="latestVideos">Latest Videos</h2>
+      <a href="search.html" class="section-action" onclick="navigateTo(event, 'search.html')" data-i18n="viewAll">View All</a>
+    </div>
+    <div class="video-grid" id="videoGrid"></div>
+    <div class="infinite-loader" id="infiniteLoader">
+      <div class="loader-spinner" style="width:24px;height:24px;border-width:2px;"></div>
+      <span data-i18n="loadingMore">Loading more</span>
+    </div>
+  </section>
+
+  <!-- ==================== DOCUMENTARY CAROUSEL ==================== -->
+  <section class="carousel-section" id="carouselSection">
+    <div class="carousel-header">
+      <h2 class="section-title" data-i18n="trendingNow">Trending Now</h2>
+    </div>
+    <div class="carousel-wrapper" id="carouselWrapper"></div>
+  </section>
+
+  <!-- ==================== BRUTALIST FEATURED SECTION ==================== -->
+  <section class="brutalist-container" id="brutalistSection">
+    <div class="brutalist-text-vertical" id="brutalistText">SELECTED WORKS</div>
+    <div class="brutalist-grid" id="brutalistGrid"></div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-col-title" data-i18n="platform">Platform</div>
+          <a href="index.html" class="footer-link" onclick="navigateTo(event, 'index.html')">Home</a>
+          <a href="photo.html" class="footer-link" onclick="navigateTo(event, 'photo.html')">Photos</a>
+          <a href="search.html" class="footer-link" onclick="navigateTo(event, 'search.html')">Search</a>
+          <a href="save.html" class="footer-link" onclick="navigateTo(event, 'save.html')">Saved</a>
+        </div>
+        <div>
+          <div class="footer-col-title" data-i18n="company">Company</div>
+          <a href="about.html" class="footer-link" onclick="navigateTo(event, 'about.html')">About Us</a>
+          <a href="#" class="footer-link">Careers</a>
+          <a href="#" class="footer-link">Contact</a>
+          <a href="#" class="footer-link">Press</a>
+        </div>
+        <div>
+          <div class="footer-col-title" data-i18n="legal">Legal</div>
+          <a href="privacypolicy.html" class="footer-link" onclick="navigateTo(event, 'privacypolicy.html')">Privacy Policy</a>
+          <a href="termsconditions.html" class="footer-link" onclick="navigateTo(event, 'termsconditions.html')">Terms & Conditions</a>
+          <a href="disclaimer.html" class="footer-link" onclick="navigateTo(event, 'disclaimer.html')">Disclaimer</a>
+          <a href="18+Policy.html" class="footer-link" onclick="navigateTo(event, '18+Policy.html')">18+ Policy</a>
+        </div>
+        <div>
+          <div class="footer-col-title" data-i18n="social">Social</div>
+          <a href="#" class="footer-link">Instagram</a>
+          <a href="#" class="footer-link">YouTube</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-brand">KAYBO</div>
+        <div class="footer-copyright"> KAYBO. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== BOTTOM NAVIGATION ==================== -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <a href="index.html" class="bottom-nav-item active" onclick="navigateTo(event, 'index.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span data-i18n="navHome">Home</span>
+      </a>
+      <a href="photo.html" class="bottom-nav-item" onclick="navigateTo(event, 'photo.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span data-i18n="navPhotos">Photos</span>
+      </a>
+      <a href="search.html" class="bottom-nav-item" onclick="navigateTo(event, 'search.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <span data-i18n="navSearch">Search</span>
+      </a>
+      <a href="save.html" class="bottom-nav-item" onclick="navigateTo(event, 'save.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+        <span data-i18n="navSaved">Saved</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ==================== SCRIPTS ==================== -->
+  <script>
+    // ============================================================
+    // FIREBASE CONFIGURATION
+    // ============================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBQnUabSu6WGbq1te-hBEAYPZdOO93_Mfk",
+      authDomain: "mega-store-2025.firebaseapp.com",
+      databaseURL: "https://mega-store-2025-default-rtdb.firebaseio.com",
+      projectId: "mega-store-2025",
+      storageBucket: "mega-store-2025.firebasestorage.app",
+      messagingSenderId: "190838364165",
+      appId: "1:190838364165:web:43a969b7b852777061e46c",
+      measurementId: "G-CZR2N1HF9K"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // ============================================================
+    // DEVICE ID GENERATION
+    // ============================================================
+    function getDeviceId() {
+      let deviceId = localStorage.getItem('kaybo_device_id');
+      if (!deviceId) {
+        const raw = navigator.userAgent + '|' + screen.width + 'x' + screen.height + '|' + navigator.language + '|' + Date.now();
+        let hash = 0;
+        for (let i = 0; i < raw.length; i++) {
+          const char = raw.charCodeAt(i);
+          hash = ((hash << 5) - hash) + char; hash |= 0;
+        }
+        deviceId = 'd_' + Math.abs(hash).toString(36) + '_' + Math.random().toString(36).substr(2, 6);
+        localStorage.setItem('kaybo_device_id', deviceId);
+      }
+      return deviceId;
+    }
+    const deviceId = getDeviceId();
+
+    // ============================================================
+    // TRANSLATIONS
+    // ============================================================
+    const translations = {
+      en: { loading: 'Loading', ageTitle: 'Age Verification', ageSubtitle: 'This website contains age-restricted content. You must be 18 years or older to enter.', ageWarning: 'By entering, you confirm you are of legal age.', enter: 'Enter', leave: 'Leave', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'Scroll', watchNow: 'Watch Now', latestVideos: 'Latest Videos', viewAll: 'View All', trendingNow: 'Trending Now', loadingMore: 'Loading more', navHome: 'Home', navPhotos: 'Photos', navSearch: 'Search', navSaved: 'Saved', navAbout: 'About', navSettings: 'Settings', appearance: 'Appearance', darkMode: 'Dark Mode', language: 'Language', legal: 'Legal', platform: 'Platform', company: 'Company', social: 'Social', views: 'views', save: 'Save', saved: 'Saved', share: 'Share', report: 'Report', like: 'Like', dislike: 'Dislike', searchPlaceholder: 'Search videos...', noResults: 'No results found', emptySaved: 'No saved videos yet', ago: 'ago', days: 'days', hours: 'hours', minutes: 'min', today: 'Today', category: 'Category', duration: 'Duration' },
+      hi: { loading: 'लोड हो रहा है', ageTitle: 'आयु सत्यापन', ageSubtitle: 'इस वेबसाइट में उम्र-प्रतिबंधित सामग्री है। प्रवेश करने के लिए आपकी उम्र 18 वर्ष या अधिक होनी चाहिए।', ageWarning: 'प्रवेश करके, आप पुष्टि करते हैं कि आप कानूनी उम्र के हैं।', enter: 'प्रवेश', leave: 'निकास', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'स्क्रॉल', watchNow: 'अभी देखें', latestVideos: 'नवीनतम वीडियो', viewAll: 'सभी देखें', trendingNow: 'ट्रेंडिंग', loadingMore: 'और लोड हो रहा है', navHome: 'होम', navPhotos: 'फोटो', navSearch: 'खोज', navSaved: 'सहेजे', navAbout: 'बारे में', navSettings: 'सेटिंग्स', appearance: 'दिखावट', darkMode: 'डार्क मोड', language: 'भाषा', legal: 'कानूनी', platform: 'प्लेटफॉर्म', company: 'कंपनी', social: 'सोशल', views: 'व्यूज', save: 'सहेजें', saved: 'सहेजा गया', share: 'साझा करें', report: 'रिपोर्ट', like: 'पसंद', dislike: 'नापसंद', searchPlaceholder: 'वीडियो खोजें...', noResults: 'कोई परिणाम नहीं', emptySaved: 'अभी तक कोई सहेजा वीडियो नहीं', ago: 'पहले', days: 'दिन', hours: 'घंटे', minutes: 'मिनट', today: 'आज', category: 'श्रेणी', duration: 'अवधि' },
+      bn: { loading: 'লোড হচ্ছে', ageTitle: 'বয়স যাচাইকরণ', ageSubtitle: 'এই ওয়েবসাইটে বয়স-সীমাবদ্ধ কন্টেন্ট রয়েছে। প্রবেশ করতে আপনার বয়স ১৮ বছর বা তার বেশি হতে হবে।', ageWarning: 'প্রবেশ করে, আপনি নিশ্চিত করেন যে আপনি আইনি বয়সের।', enter: 'প্রবেশ', leave: 'প্রস্থান', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'স্ক্রল', watchNow: 'এখন দেখুন', latestVideos: 'সর্বশেষ ভিডিও', viewAll: 'সব দেখুন', trendingNow: 'ট্রেন্ডিং', loadingMore: 'আরও লোড হচ্ছে', navHome: 'হোম', navPhotos: 'ফটো', navSearch: 'অনুসন্ধান', navSaved: 'সংরক্ষিত', navAbout: 'সম্পর্কে', navSettings: 'সেটিংস', appearance: 'আবির্ভাব', darkMode: 'ডার্ক মোড', language: 'ভাষা', legal: 'আইনি', platform: 'প্ল্যাটফর্ম', company: 'কোম্পানি', social: 'সোশ্যাল', views: 'ভিউ', save: 'সংরক্ষণ', saved: 'সংরক্ষিত', share: 'শেয়ার', report: 'রিপোর্ট', like: 'লাইক', dislike: 'ডিসলাইক', searchPlaceholder: 'ভিডিও অনুসন্ধান...', noResults: 'কোন ফলাফল নেই', emptySaved: 'এখনও কোন সংরক্ষিত ভিডিও নেই', ago: 'আগে', days: 'দিন', hours: 'ঘন্টা', minutes: 'মিনিট', today: 'আজ', category: 'বিভাগ', duration: 'সময়কাল' },
+      es: { loading: 'Cargando', ageTitle: 'Verificacion de Edad', ageSubtitle: 'Este sitio web contiene contenido restringido por edad. Debes tener 18 anos o mas para entrar.', ageWarning: 'Al ingresar, confirmas que eres mayor de edad.', enter: 'Entrar', leave: 'Salir', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'Desplazar', watchNow: 'Ver Ahora', latestVideos: 'Videos Recientes', viewAll: 'Ver Todo', trendingNow: 'Tendencias', loadingMore: 'Cargando mas', navHome: 'Inicio', navPhotos: 'Fotos', navSearch: 'Buscar', navSaved: 'Guardados', navAbout: 'Acerca', navSettings: 'Ajustes', appearance: 'Apariencia', darkMode: 'Modo Oscuro', language: 'Idioma', legal: 'Legal', platform: 'Plataforma', company: 'Empresa', social: 'Social', views: 'vistas', save: 'Guardar', saved: 'Guardado', share: 'Compartir', report: 'Reportar', like: 'Me gusta', dislike: 'No me gusta', searchPlaceholder: 'Buscar videos...', noResults: 'Sin resultados', emptySaved: 'Aun no hay videos guardados', ago: 'hace', days: 'dias', hours: 'horas', minutes: 'min', today: 'Hoy', category: 'Categoria', duration: 'Duracion' },
+      pt: { loading: 'Carregando', ageTitle: 'Verificacao de Idade', ageSubtitle: 'Este site contem conteudo restrito por idade. Voce deve ter 18 anos ou mais para entrar.', ageWarning: 'Ao entrar, voce confirma que tem idade legal.', enter: 'Entrar', leave: 'Sair', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'Rolar', watchNow: 'Assistir Agora', latestVideos: 'Videos Recentes', viewAll: 'Ver Todos', trendingNow: 'Em Alta', loadingMore: 'Carregando mais', navHome: 'Inicio', navPhotos: 'Fotos', navSearch: 'Pesquisar', navSaved: 'Salvos', navAbout: 'Sobre', navSettings: 'Configuracoes', appearance: 'Apariencia', darkMode: 'Modo Escuro', language: 'Idioma', legal: 'Legal', platform: 'Plataforma', company: 'Empresa', social: 'Social', views: 'visualizacoes', save: 'Salvar', saved: 'Salvo', share: 'Compartilhar', report: 'Denunciar', like: 'Curtir', dislike: 'Descurtir', searchPlaceholder: 'Pesquisar videos...', noResults: 'Nenhum resultado', emptySaved: 'Nenhum video salvo ainda', ago: 'atras', days: 'dias', hours: 'horas', minutes: 'min', today: 'Hoje', category: 'Categoria', duration: 'Duracao' },
+      ja: { loading: 'ロード中', ageTitle: '年齢確認', ageSubtitle: 'このウェブサイトには年齢制限のあるコンテンツが含まれています。18歳以上である必要があります。', ageWarning: '入ることで、あなたは法定年齢であることを確認します。', enter: '入る', leave: '出る', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'スクロール', watchNow: '今すぐ見る', latestVideos: '最新動画', viewAll: 'すべて見る', trendingNow: 'トレンド', loadingMore: 'さらに読み込み', navHome: 'ホーム', navPhotos: '写真', navSearch: '検索', navSaved: '保存済み', navAbout: 'について', navSettings: '設定', appearance: '外観', darkMode: 'ダークモード', language: '言語', legal: '法的', platform: 'プラットフォーム', company: '会社', social: 'ソーシャル', views: '回視聴', save: '保存', saved: '保存済み', share: '共有', report: '報告', like: 'いいね', dislike: '低評価', searchPlaceholder: '動画を検索...', noResults: '結果がありません', emptySaved: '保存された動画はありません', ago: '前', days: '日', hours: '時間', minutes: '分', today: '今日', category: 'カテゴリー', duration: '再生時間' },
+      ru: { loading: 'Загрузка', ageTitle: 'Проверка возраста', ageSubtitle: 'Этот сайт содержит контент с возрастными ограничениями. Вам должно быть 18 лет или больше.', ageWarning: 'Входя, вы подтверждаете, что достигли совершеннолетия.', enter: 'Войти', leave: 'Выйти', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'Прокрутка', watchNow: 'Смотреть', latestVideos: 'Новые видео', viewAll: 'Смотреть все', trendingNow: 'В тренде', loadingMore: 'Загрузка', navHome: 'Главная', navPhotos: 'Фото', navSearch: 'Поиск', navSaved: 'Сохраненные', navAbout: 'О нас', navSettings: 'Настройки', appearance: 'Внешний вид', darkMode: 'Темный режим', language: 'Язык', legal: 'Правовой', platform: 'Платформа', company: 'Компания', social: 'Соцсети', views: 'просмотров', save: 'Сохранить', saved: 'Сохранено', share: 'Поделиться', report: 'Пожаловаться', like: 'Нравится', dislike: 'Не нравится', searchPlaceholder: 'Поиск видео...', noResults: 'Нет результатов', emptySaved: 'Нет сохраненных видео', ago: 'назад', days: 'дней', hours: 'часов', minutes: 'мин', today: 'Сегодня', category: 'Категория', duration: 'Длительность' },
+      de: { loading: 'Laden', ageTitle: 'Altersverifizierung', ageSubtitle: 'Diese Website enthalt altersbeschrankte Inhalte. Sie mussen 18 Jahre oder alter sein.', ageWarning: 'Mit dem Betreten bestatigen Sie, dass Sie volljahrig sind.', enter: 'Eintreten', leave: 'Verlassen', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'Scrollen', watchNow: 'Jetzt ansehen', latestVideos: 'Neueste Videos', viewAll: 'Alle anzeigen', trendingNow: 'Trending', loadingMore: 'Mehr laden', navHome: 'Startseite', navPhotos: 'Fotos', navSearch: 'Suche', navSaved: 'Gespeichert', navAbout: 'Uber', navSettings: 'Einstellungen', appearance: 'Erscheinungsbild', darkMode: 'Dunkelmodus', language: 'Sprache', legal: 'Rechtlich', platform: 'Plattform', company: 'Unternehmen', social: 'Sozial', views: 'Aufrufe', save: 'Speichern', saved: 'Gespeichert', share: 'Teilen', report: 'Melden', like: 'Gefallt mir', dislike: 'Gefallt mir nicht', searchPlaceholder: 'Videos suchen...', noResults: 'Keine Ergebnisse', emptySaved: 'Noch keine gespeicherten Videos', ago: 'vor', days: 'Tagen', hours: 'Stunden', minutes: 'Min', today: 'Heute', category: 'Kategorie', duration: 'Dauer' },
+      fr: { loading: 'Chargement', ageTitle: 'Verification de l age', ageSubtitle: 'Ce site contient du contenu reserve aux adultes. Vous devez avoir 18 ans ou plus.', ageWarning: 'En entrant, vous confirmez etre majeur.', enter: 'Entrer', leave: 'Quitter', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'Defiler', watchNow: 'Regarder', latestVideos: 'Dernieres Videos', viewAll: 'Tout voir', trendingNow: 'Tendances', loadingMore: 'Chargement', navHome: 'Accueil', navPhotos: 'Photos', navSearch: 'Rechercher', navSaved: 'Enregistres', navAbout: 'A propos', navSettings: 'Parametres', appearance: 'Apparence', darkMode: 'Mode Sombre', language: 'Langue', legal: 'Mentions', platform: 'Plateforme', company: 'Entreprise', social: 'Social', views: 'vues', save: 'Enregistrer', saved: 'Enregistre', share: 'Partager', report: 'Signaler', like: 'J aime', dislike: 'Je n aime pas', searchPlaceholder: 'Rechercher des videos...', noResults: 'Aucun resultat', emptySaved: 'Aucune video enregistree', ago: 'il y a', days: 'jours', hours: 'heures', minutes: 'min', today: 'Aujourd hui', category: 'Categorie', duration: 'Duree' },
+      ar: { loading: 'جاري التحميل', ageTitle: 'التحقق من العمر', ageSubtitle: 'يحتوي هذا الموقع على محتوى مقيد بالعمر. يجب أن يكون عمرك 18 عامًا أو أكثر.', ageWarning: 'بإدخالك، تؤكد أنك في السن القانونية.', enter: 'دخول', leave: 'خروج', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'تمرير', watchNow: 'شاهد الآن', latestVideos: 'أحدث الفيديوهات', viewAll: 'عرض الكل', trendingNow: 'الأكثر رواجًا', loadingMore: 'تحميل المزيد', navHome: 'الرئيسية', navPhotos: 'الصور', navSearch: 'بحث', navSaved: 'المحفوظات', navAbout: 'حول', navSettings: 'الإعدادات', appearance: 'المظهر', darkMode: 'الوضع الداكن', language: 'اللغة', legal: 'قانوني', platform: 'المنصة', company: 'الشركة', social: 'اجتماعي', views: 'مشاهدات', save: 'حفظ', saved: 'محفوظ', share: 'مشاركة', report: 'إبلاغ', like: 'إعجاب', dislike: 'عدم إعجاب', searchPlaceholder: 'البحث في الفيديوهات...', noResults: 'لا توجد نتائج', emptySaved: 'لا توجد فيديوهات محفوظة', ago: 'منذ', days: 'أيام', hours: 'ساعات', minutes: 'دقيقة', today: 'اليوم', category: 'الفئة', duration: 'المدة' },
+      id: { loading: 'Memuat', ageTitle: 'Verifikasi Usia', ageSubtitle: 'Situs web ini berisi konten yang dibatasi usia. Anda harus berusia 18 tahun atau lebih.', ageWarning: 'Dengan memasuki, Anda mengonfirmasi bahwa Anda sudah cukup umur.', enter: 'Masuk', leave: 'Keluar', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'Gulir', watchNow: 'Tonton Sekarang', latestVideos: 'Video Terbaru', viewAll: 'Lihat Semua', trendingNow: 'Sedang Tren', loadingMore: 'Memuat lebih banyak', navHome: 'Beranda', navPhotos: 'Foto', navSearch: 'Cari', navSaved: 'Disimpan', navAbout: 'Tentang', navSettings: 'Pengaturan', appearance: 'Tampilan', darkMode: 'Mode Gelap', language: 'Bahasa', legal: 'Hukum', platform: 'Platform', company: 'Perusahaan', social: 'Sosial', views: 'penonton', save: 'Simpan', saved: 'Tersimpan', share: 'Bagikan', report: 'Laporkan', like: 'Suka', dislike: 'Tidak suka', searchPlaceholder: 'Cari video...', noResults: 'Tidak ada hasil', emptySaved: 'Belum ada video yang disimpan', ago: 'yang lalu', days: 'hari', hours: 'jam', minutes: 'menit', today: 'Hari ini', category: 'Kategori', duration: 'Durasi' },
+      ta: { loading: 'ஏற்றுகிறது', ageTitle: 'வயது சரிபார்ப்பு', ageSubtitle: 'இந்த இணையதளம் வயது வரம்புள்ள உள்ளடக்கத்தைக் கொண்டுள்ளது. நுழைய 18 வயது அல்லது அதற்கு மேல் இருக்க வேண்டும்.', ageWarning: 'நுழைவதன் மூலம், நீங்கள் சட்டப்பூர்வ வயதை அடைந்திருப்பதை உறுதிப்படுத்துகிறீர்கள்.', enter: 'நுழைய', leave: 'வெளியேறு', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'ஸ்க்ரால்', watchNow: 'இப்போது பார்', latestVideos: 'சமீபத்திய வீடியோக்கள்', viewAll: 'அனைத்தையும் காண்க', trendingNow: 'பிரபலமானவை', loadingMore: 'மேலும் ஏற்றுகிறது', navHome: 'முகப்பு', navPhotos: 'புகைப்படங்கள்', navSearch: 'தேடு', navSaved: 'சேமித்தவை', navAbout: 'பற்றி', navSettings: 'அமைப்புகள்', appearance: 'தோற்றம்', darkMode: 'இருள் பயன்முறை', language: 'மொழி', legal: 'சட்டபூர்வ', platform: 'தளம்', company: 'நிறுவனம்', social: 'சமூக', views: 'பார்வைகள்', save: 'சேமி', saved: 'சேமித்தது', share: 'பகிர்', report: 'புகார்', like: 'விருப்பம்', dislike: 'விருப்பமற்றது', searchPlaceholder: 'வீடியோக்களைத் தேடு...', noResults: 'முடிவுகள் இல்லை', emptySaved: 'இதுவரை சேமிக்கப்பட்ட வீடியோக்கள் இல்லை', ago: 'முன்பு', days: 'நாட்கள்', hours: 'மணி', minutes: 'நிமிடம்', today: 'இன்று', category: 'வகை', duration: 'காலம்' },
+      te: { loading: 'లోడ్ అవుతోంది', ageTitle: 'వయస్సు ధృవీకరణ', ageSubtitle: 'ఈ వెబ్‌సైట్ వయస్సు పరిమిత కంటెంట్‌ను కలిగి ఉంది. ప్రవేశించడానికి మీ వయస్సు 18 సంవత్సరాలు లేదా అంతకంటే ఎక్కువ ఉండాలి.', ageWarning: 'ప్రవేశించడం ద్వారా, మీరు చట్టబద్ధమైన వయస్సులో ఉన్నారని నిర్ధారించుకుంటారు.', enter: 'ప్రవేశించు', leave: 'నిష్క్రమించు', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'స్క్రోల్', watchNow: 'ఇప్పుడే చూడండి', latestVideos: 'తాజా వీడియోలు', viewAll: 'అన్నీ చూడండి', trendingNow: 'ట్రెండింగ్', loadingMore: 'మరింత లోడ్ అవుతోంది', navHome: 'హోమ్', navPhotos: 'ఫోటోలు', navSearch: 'శోధన', navSaved: 'సేవ్ చేసినవి', navAbout: 'గురించి', navSettings: 'సెట్టింగ్‌లు', appearance: 'రూపం', darkMode: 'డార్క్ మోడ్', language: 'భాష', legal: 'చట్టపరమైన', platform: 'ప్లాట్‌ఫారమ్', company: 'కంపెనీ', social: 'సోషల్', views: 'వీక్షణలు', save: 'సేవ్', saved: 'సేవ్ చేయబడింది', share: 'షేర్', report: 'నివేదించు', like: 'లైక్', dislike: 'డిస్‌లైక్', searchPlaceholder: 'వీడియోలను శోధించండి...', noResults: 'ఫలితాలు లేవు', emptySaved: 'ఇంకా సేవ్ చేసిన వీడియోలు లేవు', ago: 'క్రితం', days: 'రోజులు', hours: 'గంటలు', minutes: 'నిమిషాలు', today: 'ఈరోజు', category: 'వర్గం', duration: 'వ్యవధి' }
+    };
+
+    // ============================================================
+    // LANGUAGE SYSTEM
+    // ============================================================
+    let currentLang = localStorage.getItem('kaybo_language') || 'en';
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('kaybo_language', lang);
+      document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      applyTranslations();
+    }
+    function applyTranslations() {
+      const t = translations[currentLang] || translations.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+    }
+
+    // ============================================================
+    // DARK MODE
+    // ============================================================
+    let isDarkMode = localStorage.getItem('kaybo_darkmode') !== 'false';
+    function initDarkMode() {
+      if (!isDarkMode) {
+        document.body.setAttribute('data-theme', 'light');
+        document.getElementById('darkModeToggle').classList.remove('active');
+      } else {
+        document.body.setAttribute('data-theme', 'dark');
+        document.getElementById('darkModeToggle').classList.add('active');
+      }
+    }
+    function toggleDarkMode() {
+      isDarkMode = !isDarkMode;
+      localStorage.setItem('kaybo_darkmode', isDarkMode);
+      document.body.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
+      const toggle = document.getElementById('darkModeToggle');
+      toggle.classList.toggle('active', isDarkMode);
+    }
+
+    // ============================================================
+    // AGE VERIFICATION
+    // ============================================================
+    function initAgeVerification() {
+      const verified = localStorage.getItem('kaybo_age_verified');
+      const overlay = document.getElementById('ageOverlay');
+      if (!verified) {
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+      }
+      document.getElementById('ageEnter').addEventListener('click', () => {
+        localStorage.setItem('kaybo_age_verified', 'true');
+        overlay.classList.add('hidden');
+      });
+      document.getElementById('ageExit').addEventListener('click', () => {
+        window.location.href = 'https://www.google.com';
+      });
+    }
+
+    // ============================================================
+    // NAVIGATION DRAWERS
+    // ============================================================
+    function toggleNavDrawer() {
+      const drawer = document.getElementById('navDrawer');
+      const hamburger = document.getElementById('hamburger');
+      drawer.classList.toggle('active');
+      hamburger.classList.toggle('active');
+    }
+    function toggleSidebarDrawer() {
+      const drawer = document.getElementById('sidebarDrawer');
+      drawer.classList.toggle('active');
+    }
+
+    // ============================================================
+    // HEADER SCROLL EFFECT
+    // ============================================================
+    function initHeaderScroll() {
+      const header = document.getElementById('mainHeader');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) { header.classList.add('scrolled'); }
+        else { header.classList.remove('scrolled'); }
+      });
+    }
+
+    // ============================================================
+    // CUSTOM CURSOR
+    // ============================================================
+    function initCustomCursor() {
+      const cursor = document.getElementById('customCursor');
+      if (window.matchMedia('(pointer: coarse)').matches) return;
+      document.addEventListener('mousemove', (e) => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+      });
+      document.querySelectorAll('a, button, .video-card, .carousel-card, .brutalist-item, .hamburger').forEach(el => {
+        el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+        el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+      });
+    }
+
+    // ============================================================
+    // PAGE TRANSITION
+    // ============================================================
+    function navigateTo(event, url) {
+      event.preventDefault();
+      const transition = document.getElementById('pageTransition');
+      transition.classList.add('active');
+      setTimeout(() => { window.location.href = url; }, 400);
+    }
+
+    // ============================================================
+    // TOAST SYSTEM
+    // ============================================================
+    function showToast(message, type) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast toast-' + type;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add('show'));
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 400);
+      }, 3000);
+    }
+
+    // ============================================================
+    // TIME AGO FORMAT
+    // ============================================================
+    function timeAgo(timestamp) {
+      const t = translations[currentLang] || translations.en;
+      const now = Date.now();
+      const diff = now - timestamp;
+      const days = Math.floor(diff / 86400000);
+      if (days > 365) return Math.floor(days / 365) + 'y ' + t.ago;
+      if (days > 30) return Math.floor(days / 30) + 'mo ' + t.ago;
+      if (days > 0) return days + 'd ' + t.ago;
+      const hours = Math.floor(diff / 3600000);
+      if (hours > 0) return hours + 'h ' + t.ago;
+      const mins = Math.floor(diff / 60000);
+      if (mins > 0) return mins + 'm ' + t.ago;
+      return t.today;
+    }
+
+    // ============================================================
+    // FIREBASE DATA FETCHING
+    // ============================================================
+    let lastVideoKey = null;
+    let isLoadingMore = false;
+    let allVideos = [];
+    let activeBanner = null;
+
+    function loadBanner() {
+      db.ref('banners').orderByChild('active').equalTo(true).limitToFirst(1).once('value', snap => {
+        const data = snap.val();
+        if (data) {
+          const key = Object.keys(data)[0];
+          activeBanner = data[key];
+          const section = document.getElementById('bannerSection');
+          const img = document.getElementById('bannerImage');
+          const btn = document.getElementById('bannerBtn');
+          img.src = activeBanner.imageUrl;
+          btn.textContent = activeBanner.buttonName || 'Watch Now';
+          section.style.display = 'block';
+        }
+      });
+    }
+
+    function handleBannerClick() {
+      if (activeBanner && activeBanner.linkUrl) {
+        window.open(activeBanner.linkUrl, '_blank');
+      }
+    }
+
+    function createVideoCard(video, videoId, isSmall) {
+      const savedVideos = JSON.parse(localStorage.getItem('kaybo_saved') || '[]');
+      const isSaved = savedVideos.includes(videoId);
+      const t = translations[currentLang] || translations.en;
+      return `
+        <div class="video-card" onclick="goToVideo('${videoId}')">
+          <div class="video-card-thumbnail">
+            <div class="lqip-container">
+              <div class="lqip-blur" style="background:url('${video.thumbnail}') center/cover;"></div>
+              <img class="lqip-full" data-src="${video.thumbnail}" alt="${video.title}" onload="this.classList.add('loaded');this.previousElementSibling.classList.add('hidden')">
+            </div>
+            <span class="video-duration">${video.duration || '0:00'}</span>
+          </div>
+          <div class="video-card-body">
+            <h3 class="video-card-title">${video.title}</h3>
+            <div class="video-card-meta">
+              <span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                ${formatNumber(video.views || 0)} ${t.views}
+              </span>
+              <span>${timeAgo(video.uploadDate || Date.now())}</span>
+              <button class="save-btn ${isSaved ? 'saved' : ''}" onclick="event.stopPropagation();toggleSave('${videoId}')" title="${isSaved ? t.saved : t.save}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function formatNumber(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+      return num.toString();
+    }
+
+    function goToVideo(videoId) {
+      const transition = document.getElementById('pageTransition');
+      transition.classList.add('active');
+      setTimeout(() => { window.location.href = 'videodets.html?id=' + videoId; }, 400);
+    }
+
+    function toggleSave(videoId) {
+      let saved = JSON.parse(localStorage.getItem('kaybo_saved') || '[]');
+      if (saved.includes(videoId)) {
+        saved = saved.filter(id => id !== videoId);
+        showToast('Removed from saved', 'warning');
+      } else {
+        saved.push(videoId);
+        showToast('Saved successfully', 'success');
+      }
+      localStorage.setItem('kaybo_saved', JSON.stringify(saved));
+      loadVideos(true);
+    }
+
+    function loadVideos(reset) {
+      if (reset) {
+        lastVideoKey = null;
+        allVideos = [];
+        document.getElementById('videoGrid').innerHTML = '';
+      }
+      if (isLoadingMore) return;
+      isLoadingMore = true;
+      document.getElementById('infiniteLoader').classList.add('visible');
+
+      let query = db.ref('videos').orderByKey().limitToFirst(20);
+      if (lastVideoKey) query = db.ref('videos').orderByKey().startAfter(lastVideoKey).limitToFirst(20);
+
+      query.once('value', snap => {
+        const data = snap.val();
+        if (!data) {
+          isLoadingMore = false;
+          document.getElementById('infiniteLoader').classList.remove('visible');
+          return;
+        }
+        const keys = Object.keys(data);
+        lastVideoKey = keys[keys.length - 1];
+        const grid = document.getElementById('videoGrid');
+        keys.forEach(key => {
+          const video = data[key];
+          video._id = key;
+          allVideos.push(video);
+          grid.innerHTML += createVideoCard(video, key);
+        });
+        initLazyLoading();
+        isLoadingMore = false;
+        document.getElementById('infiniteLoader').classList.remove('visible');
+      });
+    }
+
+    function loadCarousel() {
+      db.ref('videos').orderByChild('views').limitToLast(10).once('value', snap => {
+        const data = snap.val();
+        if (!data) return;
+        const wrapper = document.getElementById('carouselWrapper');
+        const keys = Object.keys(data).reverse();
+        keys.forEach(key => {
+          const video = data[key];
+          wrapper.innerHTML += `
+            <div class="carousel-card" onclick="goToVideo('${key}')">
+              <div class="carousel-thumb">
+                <img src="${video.thumbnail}" alt="${video.title}" loading="lazy">
+                <div class="carousel-play">
+                  <div class="carousel-play-icon">
+                    <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+                  </div>
+                </div>
+              </div>
+              <div class="carousel-body">
+                <div class="carousel-title">${video.title}</div>
+                <div class="carousel-meta">${video.category || 'General'} &bull; ${video.duration || '0:00'}</div>
+              </div>
+            </div>
+          `;
+        });
+      });
+    }
+
+    function loadBrutalist() {
+      db.ref('videos').orderByChild('uploadDate').limitToLast(6).once('value', snap => {
+        const data = snap.val();
+        if (!data) return;
+        const grid = document.getElementById('brutalistGrid');
+        const keys = Object.keys(data).reverse();
+        keys.forEach(key => {
+          const video = data[key];
+          grid.innerHTML += `
+            <div class="brutalist-item" onclick="goToVideo('${key}')">
+              <img src="${video.thumbnail}" alt="${video.title}" loading="lazy">
+              <div class="brutalist-item-overlay">
+                <div class="brutalist-item-title">${video.title}</div>
+              </div>
+            </div>
+          `;
+        });
+      });
+    }
+
+    // ============================================================
+    // LAZY LOADING
+    // ============================================================
+    function initLazyLoading() {
+      const images = document.querySelectorAll('img[data-src]');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const img = entry.target;
+            img.src = img.getAttribute('data-src');
+            img.removeAttribute('data-src');
+            observer.unobserve(img);
+          }
+        });
+      }, { rootMargin: '200px' });
+      images.forEach(img => observer.observe(img));
+    }
+
+    // ============================================================
+    // INFINITE SCROLL
+    // ============================================================
+    function initInfiniteScroll() {
+      window.addEventListener('scroll', () => {
+        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 1000) {
+          loadVideos(false);
+        }
+      });
+    }
+
+    // ============================================================
+    // HERO ANIMATION
+    // ============================================================
+    function initHeroAnimation() {
+      setTimeout(() => {
+        document.getElementById('heroTitle').classList.add('visible');
+        document.getElementById('heroSubtitle').classList.add('visible');
+      }, 500);
+    }
+
+    // ============================================================
+    // PARALLAX SCROLL
+    // ============================================================
+    function initParallax() {
+      const brutalistSection = document.getElementById('brutalistSection');
+      const brutalistText = document.getElementById('brutalistText');
+      const brutalistGrid = document.getElementById('brutalistGrid');
+      if (!brutalistSection) return;
+
+      window.addEventListener('scroll', () => {
+        const rect = brutalistSection.getBoundingClientRect();
+        const windowHeight = window.innerHeight;
+        if (rect.top < windowHeight && rect.bottom > 0) {
+          const progress = (windowHeight - rect.top) / (windowHeight + rect.height);
+          if (brutalistText) brutalistText.style.transform = `translateY(${progress * 80}px)`;
+          if (brutalistGrid) brutalistGrid.style.transform = `translateY(${-progress * 60}px)`;
+        }
+      });
+    }
+
+    // ============================================================
+    // INITIALIZATION
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initDarkMode();
+      initAgeVerification();
+      initHeaderScroll();
+      initCustomCursor();
+      applyTranslations();
+      loadBanner();
+      loadVideos(true);
+      loadCarousel();
+      loadBrutalist();
+      initInfiniteScroll();
+      initHeroAnimation();
+      initParallax();
+
+      // Hide loader after initial load
+      setTimeout(() => {
+        document.getElementById('loaderOverlay').classList.add('hidden');
+      }, 1500);
+    });
+  </script>
+</body>
+</html>

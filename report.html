@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Reports - KAYBO Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --bg: #0a0a0f; --bg2: #141420; --bg3: #1e1e2e; --text: #e0e0e0; --text2: #8888a0; --border: #2a2a3a; --accent: #FF6B35; --accent2: #6366f1; --success: #22c55e; --error: #ef4444; --warning: #f59e0b; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    a { text-decoration: none; color: inherit; } button { border: none; background: none; cursor: pointer; font-family: inherit; }
+    .login-screen { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 100000; }
+    .login-box { width: 100%; max-width: 400px; padding: 40px; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; }
+    .login-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; text-align: center; }
+    .login-subtitle { font-size: 13px; color: var(--text2); margin-bottom: 32px; text-align: center; }
+    .login-input { width: 100%; padding: 14px 16px; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 15px; margin-bottom: 16px; outline: none; }
+    .login-input:focus { border-color: var(--accent); }
+    .login-btn { width: 100%; padding: 14px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; border-radius: 6px; cursor: pointer; }
+    .login-btn:hover { background: #e55a2b; }
+    .login-error { color: var(--error); font-size: 13px; margin-top: 12px; text-align: center; display: none; }
+
+    .admin-layout { display: none; min-height: 100vh; }
+    .admin-layout.active { display: flex; }
+    .sidebar { width: 260px; background: var(--bg2); border-right: 1px solid var(--border); position: fixed; top: 0; left: 0; bottom: 0; overflow-y: auto; z-index: 100; }
+    .sidebar-header { padding: 24px; border-bottom: 1px solid var(--border); }
+    .sidebar-brand { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: 2px; }
+    .sidebar-brand span { color: var(--accent); }
+    .sidebar-nav { padding: 16px 12px; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 6px; font-size: 13px; color: var(--text2); transition: all 0.2s; cursor: pointer; margin-bottom: 4px; }
+    .nav-item:hover, .nav-item.active { background: rgba(99,102,241,0.1); color: var(--text); }
+    .nav-item.active { color: var(--accent2); }
+    .nav-item svg { width: 18px; height: 18px; }
+    .sidebar-footer { padding: 16px 24px; border-top: 1px solid var(--border); position: absolute; bottom: 0; left: 0; right: 0; }
+    .sidebar-footer button { font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    .main-content { flex: 1; margin-left: 260px; padding: 32px; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+    .page-title { font-size: 24px; font-weight: 700; }
+    .page-subtitle { font-size: 13px; color: var(--text2); margin-top: 4px; }
+    .btn { padding: 10px 20px; border-radius: 6px; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #fff; } .btn-primary:hover { background: #e55a2b; }
+    .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); } .btn-secondary:hover { background: var(--border); }
+    .btn-danger { background: rgba(239,68,68,0.1); color: var(--error); border: 1px solid rgba(239,68,68,0.3); } .btn-danger:hover { background: rgba(239,68,68,0.2); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+    .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 20px; text-align: center; }
+    .stat-value { font-size: 28px; font-weight: 700; }
+    .stat-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+    .content-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .content-card-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .content-card-title { font-size: 15px; font-weight: 600; }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { text-align: left; padding: 12px 24px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text2); border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg2); }
+    .data-table td { padding: 12px 24px; font-size: 13px; border-bottom: 1px solid var(--border); color: var(--text); }
+    .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .data-table .actions { display: flex; gap: 8px; }
+    .search-box { padding: 12px 24px; border-bottom: 1px solid var(--border); }
+    .search-box input { width: 100%; max-width: 300px; padding: 8px 14px; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 13px; outline: none; }
+    .badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+    .badge-error { background: rgba(239,68,68,0.15); color: var(--error); }
+    .badge-warning { background: rgba(245,158,11,0.15); color: var(--warning); }
+    .badge-success { background: rgba(34,197,94,0.15); color: var(--success); }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 100001; display: flex; flex-direction: column; gap: 10px; }
+    .toast { padding: 14px 20px; border-radius: 6px; font-size: 13px; font-weight: 500; color: #fff; transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); min-width: 260px; }
+    .toast.show { transform: translateX(0); }
+    .toast-success { background: var(--success); } .toast-error { background: var(--error); }
+
+    @media (max-width: 1024px) { .sidebar { transform: translateX(-100%); } .main-content { margin-left: 0; } .stats-row { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) { .stats-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="login-screen" id="loginScreen">
+    <div class="login-box">
+      <div class="login-title">KAYBO Admin</div>
+      <div class="login-subtitle">Authentication required</div>
+      <input type="password" class="login-input" id="adminPassword" placeholder="Password" onkeydown="if(event.key==='Enter')checkLogin()">
+      <button class="login-btn" onclick="checkLogin()">Sign In</button>
+      <div class="login-error" id="loginError">Invalid password</div>
+    </div>
+  </div>
+
+  <div class="admin-layout" id="adminLayout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">K<span>A</span>YBO</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:4px;">Admin Panel</div>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-item" href="admin.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</a>
+        <a class="nav-item" href="videoupload.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Videos</a>
+        <a class="nav-item" href="photoupload.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>Photos</a>
+        <a class="nav-item" href="bannerupload.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Banners</a>
+        <a class="nav-item active" href="report.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>Reports</a>
+        <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Analytics</a>
+      </nav>
+      <div class="sidebar-footer"><button onclick="logout()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Logout</button></div>
+    </aside>
+
+    <main class="main-content">
+      <div class="top-bar">
+        <div><h1 class="page-title">Content Reports</h1><p class="page-subtitle">Review and manage user reports</p></div>
+        <button class="btn btn-secondary" onclick="loadReports()">Refresh</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-value" id="totalReports" style="color:var(--accent);">0</div><div class="stat-label">Total Reports</div></div>
+        <div class="stat-card"><div class="stat-value" id="videoReports" style="color:var(--error);">0</div><div class="stat-label">Video Reports</div></div>
+        <div class="stat-card"><div class="stat-value" id="photoReports" style="color:var(--warning);">0</div><div class="stat-label">Photo Reports</div></div>
+        <div class="stat-card"><div class="stat-value" id="pendingReports" style="color:var(--success);">0</div><div class="stat-label">This Week</div></div>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-header">
+          <div class="content-card-title">All Reports</div>
+          <span style="font-size:12px;color:var(--text2);" id="reportCount">0 reports</span>
+        </div>
+        <div class="search-box"><input type="text" id="tableSearch" placeholder="Search reports..." oninput="filterTable(this.value)"></div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Content ID</th><th>Type</th><th>Reason</th><th>Details</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="reportsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBQnUabSu6WGbq1te-hBEAYPZdOO93_Mfk",
+      authDomain: "mega-store-2025.firebaseapp.com",
+      databaseURL: "https://mega-store-2025-default-rtdb.firebaseio.com",
+      projectId: "mega-store-2025",
+      storageBucket: "mega-store-2025.firebasestorage.app",
+      messagingSenderId: "190838364165",
+      appId: "1:190838364165:web:43a969b7b852777061e46c",
+      measurementId: "G-CZR2N1HF9K"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const ADMIN_PASSWORD = 'kaybo2026';
+
+    function checkLogin() {
+      if (document.getElementById('adminPassword').value === ADMIN_PASSWORD) {
+        sessionStorage.setItem('kaybo_admin', 'true');
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('adminLayout').classList.add('active');
+        loadReports();
+      } else { document.getElementById('loginError').style.display = 'block'; }
+    }
+    function logout() { sessionStorage.removeItem('kaybo_admin'); window.location.reload(); }
+    function showToast(msg, type) { const c = document.getElementById('toastContainer'); const t = document.createElement('div'); t.className = 'toast toast-' + type; t.textContent = msg; c.appendChild(t); requestAnimationFrame(() => t.classList.add('show')); setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 3000); }
+
+    function loadReports() {
+      db.ref('reports').once('value', snap => {
+        const data = snap.val();
+        const tbody = document.getElementById('reportsTable');
+        tbody.innerHTML = '';
+        let total = 0, videoCount = 0, photoCount = 0, weekCount = 0;
+        const weekAgo = Date.now() - 7 * 86400000;
+
+        if (!data) { document.getElementById('reportCount').textContent = '0 reports'; updateStats(0, 0, 0, 0); return; }
+        const keys = Object.keys(data).reverse();
+        total = keys.length;
+        keys.forEach(key => {
+          const r = data[key];
+          if (r.contentType === 'video') videoCount++;
+          else photoCount++;
+          if (r.timestamp > weekAgo) weekCount++;
+          const date = r.timestamp ? new Date(r.timestamp).toLocaleString() : 'Unknown';
+          const reasonBadge = r.reason === 'spam' ? '<span class="badge badge-warning">Spam</span>' : r.reason === 'inappropriate' ? '<span class="badge badge-error">Inappropriate</span>' : r.reason === 'copyright' ? '<span class="badge badge-warning">Copyright</span>' : r.reason === 'violence' ? '<span class="badge badge-error">Violence</span>' : r.reason === 'hate' ? '<span class="badge badge-error">Hate</span>' : '<span class="badge badge-secondary">Other</span>';
+          tbody.innerHTML += '<tr><td>' + (r.contentId || 'N/A').substring(0, 20) + '...</td><td><span class="badge ' + (r.contentType === 'video' ? 'badge-error' : 'badge-warning') + '">' + (r.contentType || 'Unknown') + '</span></td><td>' + reasonBadge + '</td><td>' + (r.details ? r.details.substring(0, 40) + (r.details.length > 40 ? '...' : '') : 'No details') + '</td><td>' + date + '</td><td class="actions"><button class="btn btn-secondary btn-sm" onclick="viewContent(\'' + r.contentId + '\', \'' + r.contentType + '\')">View</button><button class="btn btn-danger btn-sm" onclick="deleteReport(\'' + key + '\')">Dismiss</button></td></tr>';
+        });
+        document.getElementById('reportCount').textContent = total + ' report' + (total !== 1 ? 's' : '');
+        updateStats(total, videoCount, photoCount, weekCount);
+      });
+    }
+
+    function updateStats(total, video, photo, week) {
+      document.getElementById('totalReports').textContent = total;
+      document.getElementById('videoReports').textContent = video;
+      document.getElementById('photoReports').textContent = photo;
+      document.getElementById('pendingReports').textContent = week;
+    }
+
+    function viewContent(id, type) {
+      if (type === 'video') window.open('videodets.html?id=' + id, '_blank');
+      else window.open('photodetails.html?id=' + id, '_blank');
+    }
+
+    function deleteReport(id) {
+      if (!confirm('Dismiss this report?')) return;
+      db.ref('reports/' + id).remove().then(() => { showToast('Report dismissed', 'success'); loadReports(); });
+    }
+
+    function filterTable(query) {
+      const q = query.toLowerCase();
+      document.querySelectorAll('#reportsTable tr').forEach(row => { row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+    }
+
+    if (sessionStorage.getItem('kaybo_admin') === 'true') {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('adminLayout').classList.add('active');
+      loadReports();
+    }
+  </script>
+</body>
+</html>

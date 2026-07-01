@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Watch video on KAYBO - Premium streaming platform.">
+  <meta name="author" content="KAYBO">
+  <meta name="theme-color" content="#050505">
+  <title>Video - KAYBO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <style>
+    /* ============================================================
+       KAYBO VIDEO DETAILS - GLOBAL STYLES
+       ============================================================ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg-primary: #050505; --bg-secondary: #141414; --bg-card: #1a1a1a;
+      --text-primary: #ffffff; --text-secondary: #888888; --text-muted: #555555;
+      --accent: #FF6B35; --accent-hover: #e55a2b; --border: #2a2a2a;
+      --success: #4CAF50; --error: #f44336; --warning: #FF9800;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    }
+    [data-theme="light"] {
+      --bg-primary: #f5f5f5; --bg-secondary: #e8e8e8; --bg-card: #ffffff;
+      --text-primary: #111111; --text-secondary: #555555; --text-muted: #999999;
+      --border: #d0d0d0;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans); background: var(--bg-primary);
+      color: var(--text-primary); overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { border: none; background: none; cursor: pointer; font-family: inherit; color: inherit; }
+    img { max-width: 100%; display: block; }
+    ul, ol { list-style: none; }
+    input, textarea, select { font-family: inherit; outline: none; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    [data-theme="light"] ::-webkit-scrollbar-thumb { background: #aaa; }
+
+    /* ============================================================
+       CUSTOM CURSOR
+       ============================================================ */
+    .custom-cursor {
+      position: fixed; width: 8px; height: 8px; background: #fff;
+      border-radius: 50%; pointer-events: none; z-index: 99999;
+      transition: width 0.3s, height 0.3s, background 0.3s;
+      transform: translate(-50%, -50%); mix-blend-mode: difference;
+    }
+    .custom-cursor.hovering { width: 40px; height: 40px; background: rgba(255,255,255,0.3); border: 2px solid #fff; }
+    @media (max-width: 768px) { .custom-cursor { display: none; } }
+
+    /* ============================================================
+       LOADING SPINNER
+       ============================================================ */
+    .loader-overlay {
+      position: fixed; inset: 0; background: var(--bg-primary); z-index: 20000;
+      display: flex; align-items: center; justify-content: center; flex-direction: column;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    .loader-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-spinner {
+      width: 48px; height: 48px; border: 3px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-text { margin-top: 16px; font-size: 12px; color: var(--text-secondary); letter-spacing: 2px; text-transform: uppercase; }
+
+    /* ============================================================
+       TOAST NOTIFICATIONS
+       ============================================================ */
+    .toast-container {
+      position: fixed; top: 80px; right: 20px; z-index: 30000;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .toast {
+      padding: 14px 20px; border-radius: 2px; font-size: 13px; font-weight: 500;
+      color: #fff; transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      min-width: 260px; max-width: 360px; word-break: break-word;
+    }
+    .toast.show { transform: translateX(0); }
+    .toast-success { background: var(--success); }
+    .toast-error { background: var(--error); }
+    .toast-warning { background: var(--warning); color: #000; }
+
+    /* ============================================================
+       HEADER
+       ============================================================ */
+    .main-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 16px 24px; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.3s ease, backdrop-filter 0.3s ease;
+    }
+    .main-header.scrolled { background: rgba(5,5,5,0.85); backdrop-filter: blur(20px); }
+    [data-theme="light"] .main-header.scrolled { background: rgba(245,245,245,0.9); }
+    .header-logo {
+      font-family: var(--font-serif); font-size: 24px; font-weight: 700;
+      color: var(--text-primary); letter-spacing: 3px; cursor: pointer;
+    }
+    .header-logo span { color: var(--accent); }
+    .header-back {
+      display: flex; align-items: center; gap: 8px; font-size: 13px;
+      color: var(--text-secondary); cursor: pointer; transition: color 0.2s;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .header-back:hover { color: var(--text-primary); }
+    .header-back svg { width: 18px; height: 18px; }
+    .hamburger {
+      width: 28px; height: 20px; display: flex; flex-direction: column;
+      justify-content: space-between; cursor: pointer; z-index: 10001;
+    }
+    .hamburger span { display: block; height: 2px; background: var(--text-primary); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); }
+    .hamburger.active span:nth-child(2) { transform: rotate(-45deg) translate(0px, 0px); }
+
+    /* ============================================================
+       NAVIGATION DRAWER
+       ============================================================ */
+    .nav-drawer { position: fixed; inset: 0; z-index: 9999; visibility: hidden; pointer-events: none; }
+    .nav-drawer.active { visibility: visible; pointer-events: all; }
+    .nav-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 100%; max-width: 500px; background: var(--bg-primary); border-left: 1px solid var(--border); transform: translateX(100%); transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; justify-content: center; padding: 60px 50px; }
+    .nav-drawer.active .nav-panel { transform: translateX(0); }
+    .nav-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); opacity: 0; transition: opacity 0.5s ease; }
+    .nav-drawer.active .nav-overlay { opacity: 1; }
+    .nav-link { font-family: var(--font-serif); font-size: 42px; font-weight: 400; color: var(--text-primary); padding: 12px 0; display: block; transition: color 0.3s ease, transform 0.3s ease; opacity: 0; transform: translateY(40px); }
+    .nav-link:hover { color: var(--text-secondary); transform: translateX(10px); }
+    .nav-link::after { content: ''; display: block; height: 1px; background: var(--border); margin-top: 8px; transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease; }
+    .nav-link:hover::after { transform: scaleX(1); }
+    .nav-drawer.active .nav-link { opacity: 1; transform: translateY(0); transition: opacity 0.6s ease, transform 0.6s ease, color 0.3s ease; }
+    .nav-drawer.active .nav-link:nth-child(1) { transition-delay: 0.15s; }
+    .nav-drawer.active .nav-link:nth-child(2) { transition-delay: 0.22s; }
+    .nav-drawer.active .nav-link:nth-child(3) { transition-delay: 0.29s; }
+    .nav-drawer.active .nav-link:nth-child(4) { transition-delay: 0.36s; }
+    .nav-drawer.active .nav-link:nth-child(5) { transition-delay: 0.43s; }
+    .nav-drawer.active .nav-link:nth-child(6) { transition-delay: 0.50s; }
+    .nav-footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ============================================================
+       SIDEBAR DRAWER
+       ============================================================ */
+    .sidebar-drawer { position: fixed; inset: 0; z-index: 9998; visibility: hidden; pointer-events: none; }
+    .sidebar-drawer.active { visibility: visible; pointer-events: all; }
+    .sidebar-panel { position: absolute; left: 0; top: 0; bottom: 0; width: 320px; background: var(--bg-secondary); border-right: 1px solid var(--border); transform: translateX(-100%); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); padding: 80px 24px 24px; overflow-y: auto; }
+    .sidebar-drawer.active .sidebar-panel { transform: translateX(0); }
+    .sidebar-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); opacity: 0; transition: opacity 0.4s ease; }
+    .sidebar-drawer.active .sidebar-overlay { opacity: 1; }
+    .sidebar-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); margin-bottom: 16px; }
+    .sidebar-section { margin-bottom: 32px; }
+    .sidebar-option { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; transition: color 0.2s; }
+    .sidebar-option:hover { color: var(--accent); }
+    .sidebar-option-label { font-size: 14px; }
+    .toggle-switch { width: 44px; height: 24px; background: var(--border); border-radius: 12px; position: relative; transition: background 0.3s; }
+    .toggle-switch.active { background: var(--accent); }
+    .toggle-switch::after { content: ''; position: absolute; width: 20px; height: 20px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: transform 0.3s; }
+    .toggle-switch.active::after { transform: translateX(20px); }
+    .lang-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .lang-btn { padding: 10px; font-size: 12px; border: 1px solid var(--border); border-radius: 2px; text-align: center; transition: all 0.2s; color: var(--text-secondary); }
+    .lang-btn:hover { border-color: var(--text-primary); color: var(--text-primary); }
+    .lang-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .sidebar-link { display: block; padding: 10px 0; font-size: 13px; color: var(--text-secondary); transition: color 0.2s; }
+    .sidebar-link:hover { color: var(--text-primary); }
+
+    /* ============================================================
+       VIDEO PLAYER SECTION
+       ============================================================ */
+    .player-section { position: relative; width: 100%; background: #000; }
+    .player-container { position: relative; width: 100%; max-width: 1400px; margin: 0 auto; aspect-ratio: 16/9; max-height: 80vh; }
+    .player-video { width: 100%; height: 100%; object-fit: contain; display: none; }
+    .player-thumbnail { position: absolute; inset: 0; cursor: pointer; }
+    .player-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+    .player-play-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.2); transition: background 0.3s; }
+    .player-thumbnail:hover .player-play-overlay { background: rgba(0,0,0,0.4); }
+    .player-play-btn { width: 80px; height: 80px; border: 3px solid #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: transform 0.3s, background 0.3s; }
+    .player-thumbnail:hover .player-play-btn { transform: scale(1.1); background: rgba(255,255,255,0.1); }
+    .player-play-btn svg { width: 28px; height: 28px; fill: #fff; margin-left: 4px; }
+    .player-controls {
+      position: absolute; bottom: 0; left: 0; right: 0; padding: 20px;
+      background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%);
+      display: flex; align-items: center; gap: 16px; opacity: 0; transition: opacity 0.3s;
+    }
+    .player-container:hover .player-controls { opacity: 1; }
+    .player-controls.show { opacity: 1; }
+    .ctrl-btn { color: #fff; display: flex; align-items: center; justify-content: center; transition: opacity 0.2s; }
+    .ctrl-btn:hover { opacity: 0.7; }
+    .ctrl-btn svg { width: 20px; height: 20px; }
+    .ctrl-progress { flex: 1; height: 4px; background: rgba(255,255,255,0.3); border-radius: 2px; cursor: pointer; position: relative; }
+    .ctrl-progress-fill { height: 100%; background: var(--accent); border-radius: 2px; width: 0%; transition: width 0.1s; }
+    .ctrl-time { font-size: 12px; color: #fff; font-variant-numeric: tabular-nums; }
+    .ctrl-volume { display: flex; align-items: center; gap: 8px; }
+    .ctrl-volume input { width: 60px; accent-color: var(--accent); }
+    @media (max-width: 768px) {
+      .player-container { max-height: 50vh; }
+      .player-play-btn { width: 56px; height: 56px; border-width: 2px; }
+      .player-play-btn svg { width: 20px; height: 20px; }
+      .player-controls { padding: 12px; gap: 10px; }
+      .ctrl-volume { display: none; }
+    }
+
+    /* ============================================================
+       VIDEO METADATA SECTION
+       ============================================================ */
+    .metadata-section { padding: 30px 24px; max-width: 1400px; margin: 0 auto; }
+    .metadata-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; }
+    @media (max-width: 768px) { .metadata-grid { grid-template-columns: 1fr; gap: 24px; } }
+
+    .video-title {
+      font-family: var(--font-serif); font-size: clamp(24px, 4vw, 36px);
+      font-weight: 400; line-height: 1.2; margin-bottom: 12px; color: var(--text-primary);
+    }
+    .video-meta-row {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+      font-size: 12px; color: var(--text-secondary); text-transform: uppercase;
+      letter-spacing: 1px; margin-bottom: 20px;
+    }
+    .video-meta-row span { display: flex; align-items: center; gap: 4px; }
+    .video-description {
+      font-size: 14px; line-height: 1.7; color: var(--text-secondary);
+      max-height: 0; overflow: hidden; transition: max-height 0.5s ease;
+    }
+    .video-description.expanded { max-height: 500px; }
+    .desc-toggle {
+      font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--accent); margin-top: 8px; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 4px; transition: color 0.2s;
+    }
+    .desc-toggle:hover { color: var(--accent-hover); }
+    .desc-toggle svg { width: 14px; height: 14px; transition: transform 0.3s; }
+    .desc-toggle.expanded svg { transform: rotate(180deg); }
+
+    /* ============================================================
+       ACTION BUTTONS
+       ============================================================ */
+    .action-buttons { display: flex; flex-direction: column; gap: 12px; }
+    .action-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .action-btn {
+      display: flex; align-items: center; gap: 8px; padding: 12px 20px;
+      border: 1px solid var(--border); border-radius: 2px; font-size: 12px;
+      font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--text-primary); transition: all 0.3s ease; flex: 1; justify-content: center;
+    }
+    .action-btn:hover { border-color: var(--text-primary); background: rgba(255,255,255,0.05); }
+    .action-btn svg { width: 16px; height: 16px; }
+    .action-btn.liked { border-color: var(--success); color: var(--success); }
+    .action-btn.disliked { border-color: var(--error); color: var(--error); }
+    .action-btn.saved { border-color: var(--accent); color: var(--accent); }
+
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      margin-top: 20px;
+    }
+    .stat-item {
+      text-align: center; padding: 16px; background: var(--bg-card);
+      border-radius: 2px; border: 1px solid var(--border);
+    }
+    .stat-value { font-family: var(--font-serif); font-size: 24px; font-weight: 400; color: var(--text-primary); }
+    .stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); margin-top: 4px; }
+
+    /* ============================================================
+       RELATED VIDEOS SECTION
+       ============================================================ */
+    .related-section { padding: 40px 24px; max-width: 1400px; margin: 0 auto; }
+    .related-title {
+      font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+      margin-bottom: 24px; color: var(--text-primary);
+    }
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .related-card {
+      cursor: pointer; transition: transform 0.3s ease;
+      border-radius: 8px; overflow: hidden; background: var(--bg-card);
+    }
+    .related-card:hover { transform: translateY(-3px); }
+    .related-thumb { position: relative; aspect-ratio: 4/3; overflow: hidden; }
+    .related-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+    .related-card:hover .related-thumb img { transform: scale(1.05); }
+    .related-duration {
+      position: absolute; bottom: 6px; right: 6px;
+      background: rgba(0,0,0,0.85); color: #fff; font-size: 10px;
+      font-weight: 600; padding: 2px 6px; border-radius: 2px;
+    }
+    .related-body { padding: 10px; }
+    .related-card-title { font-size: 12px; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 6px; color: var(--text-primary); }
+    .related-card-meta { font-size: 11px; color: var(--text-secondary); }
+
+    /* ============================================================
+       INFINITE SCROLL LOADER
+       ============================================================ */
+    .infinite-loader { display: flex; align-items: center; justify-content: center; padding: 40px; gap: 12px; opacity: 0; transition: opacity 0.3s; }
+    .infinite-loader.visible { opacity: 1; }
+    .infinite-loader span { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ============================================================
+       REPORT MODAL
+       ============================================================ */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 20001; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 2px; padding: 32px; max-width: 480px; width: 100%; }
+    .modal-title { font-family: var(--font-serif); font-size: 24px; margin-bottom: 8px; }
+    .modal-subtitle { font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; }
+    .modal-select { width: 100%; padding: 12px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary); font-size: 14px; margin-bottom: 16px; border-radius: 2px; }
+    .modal-textarea { width: 100%; padding: 12px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary); font-size: 14px; min-height: 80px; resize: vertical; margin-bottom: 20px; border-radius: 2px; }
+    .modal-actions { display: flex; gap: 12px; justify-content: flex-end; }
+    .modal-btn { padding: 10px 24px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; border-radius: 2px; transition: all 0.3s; }
+    .modal-btn-cancel { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); }
+    .modal-btn-cancel:hover { border-color: var(--text-primary); color: var(--text-primary); }
+    .modal-btn-submit { background: var(--accent); color: #fff; border: none; }
+    .modal-btn-submit:hover { background: var(--accent-hover); }
+
+    /* ============================================================
+       SHARE MODAL
+       ============================================================ */
+    .share-options { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .share-option {
+      display: flex; align-items: center; gap: 8px; padding: 10px 16px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 2px;
+      font-size: 13px; cursor: pointer; transition: all 0.2s; color: var(--text-primary);
+    }
+    .share-option:hover { border-color: var(--accent); }
+    .share-option svg { width: 18px; height: 18px; }
+    .share-url-box { display: flex; gap: 8px; }
+    .share-url-input { flex: 1; padding: 10px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary); font-size: 13px; border-radius: 2px; }
+    .share-url-copy { padding: 10px 20px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; border-radius: 2px; transition: background 0.2s; }
+    .share-url-copy:hover { background: var(--accent-hover); }
+
+    /* ============================================================
+       BOTTOM NAVIGATION
+       ============================================================ */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000; background: rgba(5,5,5,0.95); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: none; }
+    [data-theme="light"] .bottom-nav { background: rgba(245,245,245,0.95); }
+    .bottom-nav-inner { display: flex; justify-content: space-around; align-items: center; padding: 8px 0; }
+    .bottom-nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 16px; color: var(--text-muted); transition: color 0.2s; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+    .bottom-nav-item.active { color: var(--accent); }
+    .bottom-nav-item svg { width: 22px; height: 22px; }
+    @media (max-width: 768px) { .bottom-nav { display: block; } .main-header { padding: 12px 16px; } }
+
+    /* ============================================================
+       PAGE TRANSITION
+       ============================================================ */
+    .page-transition { position: fixed; inset: 0; background: var(--bg-primary); z-index: 50000; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+    .page-transition.active { opacity: 1; pointer-events: all; }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 768px) {
+      .metadata-section { padding: 20px 12px; }
+      .related-section { padding: 24px 12px; }
+      .related-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .nav-link { font-size: 28px; }
+      .nav-panel { padding: 40px 24px; max-width: 100%; }
+      .stats-row { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .stat-item { padding: 10px; }
+      .stat-value { font-size: 18px; }
+    }
+  </style>
+</head>
+<body data-theme="dark">
+
+  <!-- ==================== CUSTOM CURSOR ==================== -->
+  <div class="custom-cursor" id="customCursor"></div>
+
+  <!-- ==================== PAGE TRANSITION ==================== -->
+  <div class="page-transition" id="pageTransition"></div>
+
+  <!-- ==================== LOADER ==================== -->
+  <div class="loader-overlay" id="loaderOverlay">
+    <div class="loader-spinner"></div>
+    <div class="loader-text">Loading</div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="main-header" id="mainHeader">
+    <div class="header-back" onclick="goBack()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Back</span>
+    </div>
+    <a href="index.html" class="header-logo" onclick="navigateTo(event, 'index.html')">K<span>A</span>YBO</a>
+    <div class="hamburger" id="hamburger" onclick="toggleNavDrawer()">
+      <span></span><span></span>
+    </div>
+  </header>
+
+  <!-- ==================== NAVIGATION DRAWER ==================== -->
+  <div class="nav-drawer" id="navDrawer">
+    <div class="nav-overlay" onclick="toggleNavDrawer()"></div>
+    <div class="nav-panel">
+      <a href="index.html" class="nav-link" onclick="navigateTo(event, 'index.html')">Home</a>
+      <a href="photo.html" class="nav-link" onclick="navigateTo(event, 'photo.html')">Photos</a>
+      <a href="search.html" class="nav-link" onclick="navigateTo(event, 'search.html')">Search</a>
+      <a href="save.html" class="nav-link" onclick="navigateTo(event, 'save.html')">Saved</a>
+      <a href="about.html" class="nav-link" onclick="navigateTo(event, 'about.html')">About</a>
+      <a href="#" class="nav-link" onclick="toggleSidebarDrawer(); toggleNavDrawer(); return false;">Settings</a>
+      <div class="nav-footer"> KAYBO 2026. All rights reserved.</div>
+    </div>
+  </div>
+
+  <!-- ==================== SIDEBAR DRAWER ==================== -->
+  <div class="sidebar-drawer" id="sidebarDrawer">
+    <div class="sidebar-overlay" onclick="toggleSidebarDrawer()"></div>
+    <div class="sidebar-panel">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Appearance</div>
+        <div class="sidebar-option" onclick="toggleDarkMode()">
+          <span class="sidebar-option-label">Dark Mode</span>
+          <div class="toggle-switch active" id="darkModeToggle"></div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Language</div>
+        <div class="lang-grid">
+          <button class="lang-btn active" onclick="setLanguage('en')">English</button>
+          <button class="lang-btn" onclick="setLanguage('hi')">Hindi</button>
+          <button class="lang-btn" onclick="setLanguage('bn')">Bangla</button>
+          <button class="lang-btn" onclick="setLanguage('es')">Spanish</button>
+          <button class="lang-btn" onclick="setLanguage('pt')">Portuguese</button>
+          <button class="lang-btn" onclick="setLanguage('ja')">Japanese</button>
+          <button class="lang-btn" onclick="setLanguage('ru')">Russian</button>
+          <button class="lang-btn" onclick="setLanguage('de')">German</button>
+          <button class="lang-btn" onclick="setLanguage('fr')">French</button>
+          <button class="lang-btn" onclick="setLanguage('ar')">Arabic</button>
+          <button class="lang-btn" onclick="setLanguage('id')">Indonesian</button>
+          <button class="lang-btn" onclick="setLanguage('ta')">Tamil</button>
+          <button class="lang-btn" onclick="setLanguage('te')">Telugu</button>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Legal</div>
+        <a href="privacypolicy.html" class="sidebar-link" onclick="navigateTo(event, 'privacypolicy.html')">Privacy Policy</a>
+        <a href="termsconditions.html" class="sidebar-link" onclick="navigateTo(event, 'termsconditions.html')">Terms & Conditions</a>
+        <a href="disclaimer.html" class="sidebar-link" onclick="navigateTo(event, 'disclaimer.html')">Disclaimer</a>
+        <a href="18+Policy.html" class="sidebar-link" onclick="navigateTo(event, '18+Policy.html')">18+ Policy</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VIDEO PLAYER ==================== -->
+  <section class="player-section" style="padding-top:56px;">
+    <div class="player-container" id="playerContainer">
+      <video class="player-video" id="mainVideo" preload="metadata"></video>
+      <div class="player-thumbnail" id="playerThumbnail" onclick="startPlayback()">
+        <img id="thumbnailImg" src="" alt="Video Thumbnail">
+        <div class="player-play-overlay">
+          <div class="player-play-btn">
+            <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="player-controls" id="playerControls">
+        <button class="ctrl-btn" id="playPauseBtn" onclick="togglePlayPause()">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+        </button>
+        <div class="ctrl-progress" id="progressBar" onclick="seekVideo(event)">
+          <div class="ctrl-progress-fill" id="progressFill"></div>
+        </div>
+        <span class="ctrl-time" id="timeDisplay">0:00 / 0:00</span>
+        <div class="ctrl-volume">
+          <button class="ctrl-btn" onclick="toggleMute()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+          </button>
+          <input type="range" min="0" max="100" value="100" oninput="setVolume(this.value)">
+        </div>
+        <button class="ctrl-btn" onclick="toggleFullscreen()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== METADATA SECTION ==================== -->
+  <section class="metadata-section">
+    <div class="metadata-grid">
+      <div class="metadata-left">
+        <h1 class="video-title" id="videoTitle">Loading...</h1>
+        <div class="video-meta-row" id="videoMeta">
+          <span id="metaViews"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> 0 views</span>
+          <span id="metaDate">Today</span>
+          <span id="metaCategory">General</span>
+        </div>
+        <div class="video-description" id="videoDescription"></div>
+        <div class="desc-toggle" id="descToggle" onclick="toggleDescription()">
+          Show more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+      <div class="metadata-right">
+        <div class="action-buttons">
+          <div class="action-row">
+            <button class="action-btn" id="likeBtn" onclick="handleLike()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
+              <span id="likeCount">0</span>
+            </button>
+            <button class="action-btn" id="dislikeBtn" onclick="handleDislike()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 003 3l4-9V2H5.72a2 2 0 00-2 1.7l-1.38 9a2 2 0 002 2.3zm7-13h3a2 2 0 012 2v7a2 2 0 01-2 2h-3"/></svg>
+              <span id="dislikeCount">0</span>
+            </button>
+          </div>
+          <div class="action-row">
+            <button class="action-btn" id="saveBtn" onclick="handleSave()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+              <span id="saveText">Save</span>
+            </button>
+            <button class="action-btn" onclick="openShareModal()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              Share
+            </button>
+            <button class="action-btn" onclick="openReportModal()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+              Report
+            </button>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-item"><div class="stat-value" id="statViews">0</div><div class="stat-label">Views</div></div>
+          <div class="stat-item"><div class="stat-value" id="statLikes">0</div><div class="stat-label">Likes</div></div>
+          <div class="stat-item"><div class="stat-value" id="statSaves">0</div><div class="stat-label">Saves</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== RELATED VIDEOS ==================== -->
+  <section class="related-section">
+    <h2 class="related-title">Related Videos</h2>
+    <div class="related-grid" id="relatedGrid"></div>
+    <div class="infinite-loader" id="infiniteLoader">
+      <div class="loader-spinner" style="width:24px;height:24px;border-width:2px;"></div>
+      <span>Loading more</span>
+    </div>
+  </section>
+
+  <!-- ==================== REPORT MODAL ==================== -->
+  <div class="modal-overlay" id="reportModal">
+    <div class="modal-box">
+      <h3 class="modal-title">Report Content</h3>
+      <p class="modal-subtitle">Help us keep the community safe by reporting inappropriate content.</p>
+      <select class="modal-select" id="reportReason">
+        <option value="">Select a reason</option>
+        <option value="spam">Spam or misleading</option>
+        <option value="inappropriate">Inappropriate content</option>
+        <option value="copyright">Copyright violation</option>
+        <option value="violence">Violence or harmful content</option>
+        <option value="hate">Hate speech</option>
+        <option value="other">Other</option>
+      </select>
+      <textarea class="modal-textarea" id="reportDetails" placeholder="Provide additional details (optional)"></textarea>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-cancel" onclick="closeReportModal()">Cancel</button>
+        <button class="modal-btn modal-btn-submit" onclick="submitReport()">Submit Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SHARE MODAL ==================== -->
+  <div class="modal-overlay" id="shareModal">
+    <div class="modal-box">
+      <h3 class="modal-title">Share Video</h3>
+      <p class="modal-subtitle">Share this video with your friends.</p>
+      <div class="share-options">
+        <button class="share-option" onclick="shareNative()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Share
+        </button>
+        <button class="share-option" onclick="shareToTwitter()">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          X
+        </button>
+        <button class="share-option" onclick="shareToFacebook()">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          Facebook
+        </button>
+      </div>
+      <div class="share-url-box">
+        <input type="text" class="share-url-input" id="shareUrlInput" readonly>
+        <button class="share-url-copy" onclick="copyShareUrl()">Copy</button>
+      </div>
+      <div class="modal-actions" style="margin-top:16px;">
+        <button class="modal-btn modal-btn-cancel" onclick="closeShareModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM NAVIGATION ==================== -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <a href="index.html" class="bottom-nav-item" onclick="navigateTo(event, 'index.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </a>
+      <a href="photo.html" class="bottom-nav-item" onclick="navigateTo(event, 'photo.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>Photos</span>
+      </a>
+      <a href="search.html" class="bottom-nav-item" onclick="navigateTo(event, 'search.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <span>Search</span>
+      </a>
+      <a href="save.html" class="bottom-nav-item" onclick="navigateTo(event, 'save.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+        <span>Saved</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    // ============================================================
+    // FIREBASE
+    // ============================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBQnUabSu6WGbq1te-hBEAYPZdOO93_Mfk",
+      authDomain: "mega-store-2025.firebaseapp.com",
+      databaseURL: "https://mega-store-2025-default-rtdb.firebaseio.com",
+      projectId: "mega-store-2025",
+      storageBucket: "mega-store-2025.firebasestorage.app",
+      messagingSenderId: "190838364165",
+      appId: "1:190838364165:web:43a969b7b852777061e46c",
+      measurementId: "G-CZR2N1HF9K"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // ============================================================
+    // DEVICE ID
+    // ============================================================
+    function getDeviceId() {
+      let deviceId = localStorage.getItem('kaybo_device_id');
+      if (!deviceId) {
+        const raw = navigator.userAgent + '|' + screen.width + 'x' + screen.height + '|' + navigator.language + '|' + Date.now();
+        let hash = 0;
+        for (let i = 0; i < raw.length; i++) { const char = raw.charCodeAt(i); hash = ((hash << 5) - hash) + char; hash |= 0; }
+        deviceId = 'd_' + Math.abs(hash).toString(36) + '_' + Math.random().toString(36).substr(2, 6);
+        localStorage.setItem('kaybo_device_id', deviceId);
+      }
+      return deviceId;
+    }
+    const deviceId = getDeviceId();
+
+    // ============================================================
+    // URL PARAMS
+    // ============================================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const videoId = urlParams.get('id');
+    let currentVideo = null;
+    let videoLiked = false;
+    let videoDisliked = false;
+    let videoSaved = false;
+
+    // ============================================================
+    // TRANSLATIONS
+    // ============================================================
+    const translations = {
+      en: { loading: 'Loading', back: 'Back', home: 'Home', photos: 'Photos', search: 'Search', saved: 'Saved', about: 'About', settings: 'Settings', appearance: 'Appearance', darkMode: 'Dark Mode', language: 'Language', legal: 'Legal', showMore: 'Show more', showLess: 'Show less', save: 'Save', saved: 'Saved', share: 'Share', report: 'Report', like: 'Like', dislike: 'Dislike', views: 'views', relatedVideos: 'Related Videos', loadingMore: 'Loading more', reportTitle: 'Report Content', reportSubtitle: 'Help us keep the community safe.', reportSpam: 'Spam or misleading', reportInappropriate: 'Inappropriate content', reportCopyright: 'Copyright violation', reportViolence: 'Violence or harmful content', reportHate: 'Hate speech', reportOther: 'Other', cancel: 'Cancel', submitReport: 'Submit Report', shareTitle: 'Share Video', shareSubtitle: 'Share this video with friends.', copy: 'Copy', close: 'Close', ago: 'ago', days: 'days', hours: 'hours', minutes: 'min', today: 'Today', selectReason: 'Select a reason', reportDetails: 'Provide additional details (optional)', reportSuccess: 'Report submitted successfully', reportError: 'Please select a reason', copied: 'Link copied to clipboard' },
+      hi: { loading: 'लोड हो रहा है', back: 'वापस', home: 'होम', photos: 'फोटो', search: 'खोज', saved: 'सहेजे', about: 'बारे में', settings: 'सेटिंग्स', appearance: 'दिखावट', darkMode: 'डार्क मोड', language: 'भाषा', legal: 'कानूनी', showMore: 'और दिखाएं', showLess: 'कम दिखाएं', save: 'सहेजें', saved: 'सहेजा गया', share: 'साझा करें', report: 'रिपोर्ट', like: 'पसंद', dislike: 'नापसंद', views: 'व्यूज', relatedVideos: 'संबंधित वीडियो', loadingMore: 'और लोड हो रहा है', reportTitle: 'सामग्री की रिपोर्ट करें', reportSubtitle: 'समुदाय को सुरक्षित रखने में मदद करें।', reportSpam: 'स्पैम', reportInappropriate: 'अनुचित सामग्री', reportCopyright: 'कॉपीराइट उल्लंघन', reportViolence: 'हिंसा', reportHate: 'घृणा भाषण', reportOther: 'अन्य', cancel: 'रद्द', submitReport: 'रिपोर्ट भेजें', shareTitle: 'वीडियो साझा करें', shareSubtitle: 'इस वीडियो को दोस्तों के साथ साझा करें।', copy: 'कॉपी', close: 'बंद', ago: 'पहले', days: 'दिन', hours: 'घंटे', minutes: 'मिनट', today: 'आज', selectReason: 'कारण चुनें', reportDetails: 'अतिरिक्त विवरण (वैकल्पिक)', reportSuccess: 'रिपोर्ट सफलतापूर्वक भेजी गई', reportError: 'कृपया कारण चुनें', copied: 'लिंक कॉपी किया गया' },
+      bn: { loading: 'লোড হচ্ছে', back: 'পেছনে', home: 'হোম', photos: 'ফটো', search: 'অনুসন্ধান', saved: 'সংরক্ষিত', about: 'সম্পর্কে', settings: 'সেটিংস', appearance: 'আবির্ভাব', darkMode: 'ডার্ক মোড', language: 'ভাষা', legal: 'আইনি', showMore: 'আরও দেখুন', showLess: 'কম দেখুন', save: 'সংরক্ষণ', saved: 'সংরক্ষিত', share: 'শেয়ার', report: 'রিপোর্ট', like: 'লাইক', dislike: 'ডিসলাইক', views: 'ভিউ', relatedVideos: 'সম্পর্কিত ভিডিও', loadingMore: 'আরও লোড হচ্ছে', reportTitle: 'কন্টেন্ট রিপোর্ট করুন', reportSubtitle: 'সম্প্রদায়কে নিরাপদ রাখতে সাহায্য করুন।', reportSpam: 'স্প্যাম', reportInappropriate: 'অনুপযুক্ত কন্টেন্ট', reportCopyright: 'কপিরাইট লঙ্ঘন', reportViolence: 'সহিংসতা', reportHate: 'ঘৃণামূলক বক্তব্য', reportOther: 'অন্যান্য', cancel: 'বাতিল', submitReport: 'রিপোর্ট জমা দিন', shareTitle: 'ভিডিও শেয়ার করুন', shareSubtitle: 'বন্ধুদের সাথে ভিডিও শেয়ার করুন।', copy: 'কপি', close: 'বন্ধ', ago: 'আগে', days: 'দিন', hours: 'ঘন্টা', minutes: 'মিনিট', today: 'আজ', selectReason: 'একটি কারণ নির্বাচন করুন', reportDetails: 'অতিরিক্ত বিবরণ (ঐচ্ছিক)', reportSuccess: 'রিপোর্ট সফলভাবে জমা দেওয়া হয়েছে', reportError: 'অনুগ্রহ করে একটি কারণ নির্বাচন করুন', copied: 'লিঙ্ক কপি করা হয়েছে' },
+      es: { loading: 'Cargando', back: 'Atras', home: 'Inicio', photos: 'Fotos', search: 'Buscar', saved: 'Guardados', about: 'Acerca', settings: 'Ajustes', appearance: 'Apariencia', darkMode: 'Modo Oscuro', language: 'Idioma', legal: 'Legal', showMore: 'Mostrar mas', showLess: 'Mostrar menos', save: 'Guardar', saved: 'Guardado', share: 'Compartir', report: 'Reportar', like: 'Me gusta', dislike: 'No me gusta', views: 'vistas', relatedVideos: 'Videos Relacionados', loadingMore: 'Cargando mas', reportTitle: 'Reportar Contenido', reportSubtitle: 'Ayudanos a mantener la comunidad segura.', reportSpam: 'Spam', reportInappropriate: 'Contenido inapropiado', reportCopyright: 'Violacion de derechos', reportViolence: 'Violencia', reportHate: 'Discurso de odio', reportOther: 'Otro', cancel: 'Cancelar', submitReport: 'Enviar Reporte', shareTitle: 'Compartir Video', shareSubtitle: 'Comparte con tus amigos.', copy: 'Copiar', close: 'Cerrar', ago: 'hace', days: 'dias', hours: 'horas', minutes: 'min', today: 'Hoy', selectReason: 'Selecciona un motivo', reportDetails: 'Detalles adicionales (opcional)', reportSuccess: 'Reporte enviado', reportError: 'Selecciona un motivo', copied: 'Enlace copiado' },
+      pt: { loading: 'Carregando', back: 'Voltar', home: 'Inicio', photos: 'Fotos', search: 'Pesquisar', saved: 'Salvos', about: 'Sobre', settings: 'Configuracoes', appearance: 'Apariencia', darkMode: 'Modo Escuro', language: 'Idioma', legal: 'Legal', showMore: 'Mostrar mais', showLess: 'Mostrar menos', save: 'Salvar', saved: 'Salvo', share: 'Compartilhar', report: 'Denunciar', like: 'Curtir', dislike: 'Descurtir', views: 'visualizacoes', relatedVideos: 'Videos Relacionados', loadingMore: 'Carregando mais', reportTitle: 'Denunciar Conteudo', reportSubtitle: 'Ajude-nos a manter a comunidade segura.', reportSpam: 'Spam', reportInappropriate: 'Conteudo inapropriado', reportCopyright: 'Violacao de direitos', reportViolence: 'Violencia', reportHate: 'Discurso de odio', reportOther: 'Outro', cancel: 'Cancelar', submitReport: 'Enviar Denuncia', shareTitle: 'Compartilhar Video', shareSubtitle: 'Compartilhe com seus amigos.', copy: 'Copiar', close: 'Fechar', ago: 'atras', days: 'dias', hours: 'horas', minutes: 'min', today: 'Hoje', selectReason: 'Selecione um motivo', reportDetails: 'Detalhes adicionais (opcional)', reportSuccess: 'Denuncia enviada', reportError: 'Selecione um motivo', copied: 'Link copiado' },
+      ja: { loading: 'ロード中', back: '戻る', home: 'ホーム', photos: '写真', search: '検索', saved: '保存済み', about: 'について', settings: '設定', appearance: '外観', darkMode: 'ダークモード', language: '言語', legal: '法的', showMore: 'もっと見る', showLess: '閉じる', save: '保存', saved: '保存済み', share: '共有', report: '報告', like: 'いいね', dislike: '低評価', views: '回視聴', relatedVideos: '関連動画', loadingMore: 'さらに読み込み', reportTitle: 'コンテンツを報告', reportSubtitle: 'コミュニティの安全を保ちましょう。', reportSpam: 'スパム', reportInappropriate: '不適切なコンテンツ', reportCopyright: '著作権侵害', reportViolence: '暴力', reportHate: 'ヘイトスピーチ', reportOther: 'その他', cancel: 'キャンセル', submitReport: '報告する', shareTitle: '動画を共有', shareSubtitle: '友達と共有しましょう。', copy: 'コピー', close: '閉じる', ago: '前', days: '日', hours: '時間', minutes: '分', today: '今日', selectReason: '理由を選択', reportDetails: '詳細を入力（任意）', reportSuccess: '報告しました', reportError: '理由を選択してください', copied: 'リンクをコピーしました' },
+      ru: { loading: 'Загрузка', back: 'Назад', home: 'Главная', photos: 'Фото', search: 'Поиск', saved: 'Сохраненные', about: 'О нас', settings: 'Настройки', appearance: 'Внешний вид', darkMode: 'Темный режим', language: 'Язык', legal: 'Правовой', showMore: 'Показать больше', showLess: 'Скрыть', save: 'Сохранить', saved: 'Сохранено', share: 'Поделиться', report: 'Пожаловаться', like: 'Нравится', dislike: 'Не нравится', views: 'просмотров', relatedVideos: 'Похожие видео', loadingMore: 'Загрузка', reportTitle: 'Пожаловаться', reportSubtitle: 'Помогите нам обеспечить безопасность.', reportSpam: 'Спам', reportInappropriate: 'Неприемлемый контент', reportCopyright: 'Нарушение авторских прав', reportViolence: 'Насилие', reportHate: 'Разжигание ненависти', reportOther: 'Другое', cancel: 'Отмена', submitReport: 'Отправить', shareTitle: 'Поделиться', shareSubtitle: 'Поделитесь с друзьями.', copy: 'Копировать', close: 'Закрыть', ago: 'назад', days: 'дней', hours: 'часов', minutes: 'мин', today: 'Сегодня', selectReason: 'Выберите причину', reportDetails: 'Дополнительные сведения (необязательно)', reportSuccess: 'Жалоба отправлена', reportError: 'Выберите причину', copied: 'Ссылка скопирована' },
+      de: { loading: 'Laden', back: 'Zuruck', home: 'Startseite', photos: 'Fotos', search: 'Suche', saved: 'Gespeichert', about: 'Uber', settings: 'Einstellungen', appearance: 'Erscheinungsbild', darkMode: 'Dunkelmodus', language: 'Sprache', legal: 'Rechtlich', showMore: 'Mehr anzeigen', showLess: 'Weniger', save: 'Speichern', saved: 'Gespeichert', share: 'Teilen', report: 'Melden', like: 'Gefallt mir', dislike: 'Gefallt nicht', views: 'Aufrufe', relatedVideos: 'Ahnliche Videos', loadingMore: 'Mehr laden', reportTitle: 'Inhalt melden', reportSubtitle: 'Helfen Sie uns, die Community sicher zu halten.', reportSpam: 'Spam', reportInappropriate: 'Unangemessener Inhalt', reportCopyright: 'Urheberrechtsverletzung', reportViolence: 'Gewalt', reportHate: 'Hassrede', reportOther: 'Andere', cancel: 'Abbrechen', submitReport: 'Melden', shareTitle: 'Video teilen', shareSubtitle: 'Teilen Sie mit Freunden.', copy: 'Kopieren', close: 'Schließen', ago: 'vor', days: 'Tagen', hours: 'Stunden', minutes: 'Min', today: 'Heute', selectReason: 'Grund auswahlen', reportDetails: 'Zusatzliche Details (optional)', reportSuccess: 'Meldung gesendet', reportError: 'Grund auswahlen', copied: 'Link kopiert' },
+      fr: { loading: 'Chargement', back: 'Retour', home: 'Accueil', photos: 'Photos', search: 'Rechercher', saved: 'Enregistres', about: 'A propos', settings: 'Parametres', appearance: 'Apparence', darkMode: 'Mode Sombre', language: 'Langue', legal: 'Mentions', showMore: 'Voir plus', showLess: 'Voir moins', save: 'Enregistrer', saved: 'Enregistre', share: 'Partager', report: 'Signaler', like: 'J aime', dislike: 'Je n aime pas', views: 'vues', relatedVideos: 'Videos Similaires', loadingMore: 'Chargement', reportTitle: 'Signaler le contenu', reportSubtitle: 'Aidez-nous a garder la communaute en securite.', reportSpam: 'Spam', reportInappropriate: 'Contenu inapproprie', reportCopyright: 'Violation de droits', reportViolence: 'Violence', reportHate: 'Discours de haine', reportOther: 'Autre', cancel: 'Annuler', submitReport: 'Signaler', shareTitle: 'Partager la video', shareSubtitle: 'Partagez avec vos amis.', copy: 'Copier', close: 'Fermer', ago: 'il y a', days: 'jours', hours: 'heures', minutes: 'min', today: 'Aujourd hui', selectReason: 'Selectionnez une raison', reportDetails: 'Details supplementaires (facultatif)', reportSuccess: 'Signalement envoye', reportError: 'Selectionnez une raison', copied: 'Lien copie' },
+      ar: { loading: 'جاري التحميل', back: 'رجوع', home: 'الرئيسية', photos: 'الصور', search: 'بحث', saved: 'المحفوظات', about: 'حول', settings: 'الإعدادات', appearance: 'المظهر', darkMode: 'الوضع الداكن', language: 'اللغة', legal: 'قانوني', showMore: 'عرض المزيد', showLess: 'عرض أقل', save: 'حفظ', saved: 'محفوظ', share: 'مشاركة', report: 'إبلاغ', like: 'إعجاب', dislike: 'عدم إعجاب', views: 'مشاهدات', relatedVideos: 'فيديوهات ذات صلة', loadingMore: 'تحميل المزيد', reportTitle: 'الإبلاغ عن محتوى', reportSubtitle: 'ساعدنا في الحفاظ على سلامة المجتمع.', reportSpam: 'رسائل مزعجة', reportInappropriate: 'محتوى غير لائق', reportCopyright: 'انتهاك حقوق النشر', reportViolence: 'عنف', reportHate: 'خطاب كراهية', reportOther: 'آخر', cancel: 'إلغاء', submitReport: 'إرسال البلاغ', shareTitle: 'مشاركة الفيديو', shareSubtitle: 'شارك مع أصدقائك.', copy: 'نسخ', close: 'إغلاق', ago: 'منذ', days: 'أيام', hours: 'ساعات', minutes: 'دقيقة', today: 'اليوم', selectReason: 'اختر سبباً', reportDetails: 'تفاصيل إضافية (اختياري)', reportSuccess: 'تم إرسال البلاغ', reportError: 'يرجى اختيار سبب', copied: 'تم نسخ الرابط' },
+      id: { loading: 'Memuat', back: 'Kembali', home: 'Beranda', photos: 'Foto', search: 'Cari', saved: 'Disimpan', about: 'Tentang', settings: 'Pengaturan', appearance: 'Tampilan', darkMode: 'Mode Gelap', language: 'Bahasa', legal: 'Hukum', showMore: 'Tampilkan lebih', showLess: 'Tampilkan lebih sedikit', save: 'Simpan', saved: 'Tersimpan', share: 'Bagikan', report: 'Laporkan', like: 'Suka', dislike: 'Tidak suka', views: 'penonton', relatedVideos: 'Video Terkait', loadingMore: 'Memuat lebih banyak', reportTitle: 'Laporkan Konten', reportSubtitle: 'Bantu kami menjaga keamanan komunitas.', reportSpam: 'Spam', reportInappropriate: 'Konten tidak pantas', reportCopyright: 'Pelanggaran hak cipta', reportViolence: 'Kekerasan', reportHate: 'Ujian kebencian', reportOther: 'Lainnya', cancel: 'Batal', submitReport: 'Kirim Laporan', shareTitle: 'Bagikan Video', shareSubtitle: 'Bagikan dengan teman.', copy: 'Salin', close: 'Tutup', ago: 'yang lalu', days: 'hari', hours: 'jam', minutes: 'menit', today: 'Hari ini', selectReason: 'Pilih alasan', reportDetails: 'Detail tambahan (opsional)', reportSuccess: 'Laporan terkirim', reportError: 'Pilih alasan', copied: 'Tautan disalin' },
+      ta: { loading: 'ஏற்றுகிறது', back: 'பின்செல்', home: 'முகப்பு', photos: 'புகைப்படங்கள்', search: 'தேடு', saved: 'சேமித்தவை', about: 'பற்றி', settings: 'அமைப்புகள்', appearance: 'தோற்றம்', darkMode: 'இருள் பயன்முறை', language: 'மொழி', legal: 'சட்டபூர்வ', showMore: 'மேலும் காட்டு', showLess: 'குறைவாகக் காட்டு', save: 'சேமி', saved: 'சேமித்தது', share: 'பகிர்', report: 'புகார்', like: 'விருப்பம்', dislike: 'விருப்பமற்றது', views: 'பார்வைகள்', relatedVideos: 'தொடர்புடைய வீடியோக்கள்', loadingMore: 'மேலும் ஏற்றுகிறது', reportTitle: 'உள்ளடக்கத்தைப் புகாரளி', reportSubtitle: 'சமூகத்தைப் பாதுகாக்க உதவுங்கள்.', reportSpam: 'ஸ்பேம்', reportInappropriate: 'பொருத்தமற்ற உள்ளடக்கம்', reportCopyright: 'பதிப்புரிமை மீறல்', reportViolence: 'வன்முறை', reportHate: 'வெறுப்பு பேச்சு', reportOther: 'மற்றவை', cancel: 'ரத்து', submitReport: 'புகாரை சமர்ப்பி', shareTitle: 'வீடியோவைப் பகிர்', shareSubtitle: 'நண்பர்களுடன் பகிர்ந்து கொள்ளுங்கள்.', copy: 'நகலெடு', close: 'மூடு', ago: 'முன்பு', days: 'நாட்கள்', hours: 'மணி', minutes: 'நிமிடம்', today: 'இன்று', selectReason: 'காரணத்தைத் தேர்வு செய்க', reportDetails: 'கூடுதல் விவரங்கள் (விரும்பினால்)', reportSuccess: 'புகார் சமர்ப்பிக்கப்பட்டது', reportError: 'காரணத்தைத் தேர்வு செய்க', copied: 'இணைப்பு நகலெடுக்கப்பட்டது' },
+      te: { loading: 'లోడ్ అవుతోంది', back: 'వెనుకకు', home: 'హోమ్', photos: 'ఫోటోలు', search: 'శోధన', saved: 'సేవ్ చేసినవి', about: 'గురించి', settings: 'సెట్టింగ్‌లు', appearance: 'రూపం', darkMode: 'డార్క్ మోడ్', language: 'భాష', legal: 'చట్టపరమైన', showMore: 'మరింత చూపు', showLess: 'తగ్గించు', save: 'సేవ్', saved: 'సేవ్ చేయబడింది', share: 'షేర్', report: 'నివేదించు', like: 'లైక్', dislike: 'డిస్‌లైక్', views: 'వీక్షణలు', relatedVideos: 'సంబంధిత వీడియోలు', loadingMore: 'మరింత లోడ్ అవుతోంది', reportTitle: 'కంటెంట్ నివేదించు', reportSubtitle: 'సముదాయాన్ని సురక్షితంగా ఉంచడంలో మాకు సహాయం చేయండి.', reportSpam: 'స్పామ్', reportInappropriate: 'ಅನುಚಿತ ವಿಷಯ', reportCopyright: 'కాపీరైట్ ఉల్లంఘన', reportViolence: 'హింస', reportHate: 'ద్వేష ప్రసంగం', reportOther: 'ఇతర', cancel: 'రద్దు', submitReport: 'నివేదిక సమర్పించు', shareTitle: 'వీడియో షేర్ చేయండి', shareSubtitle: 'స్నేహితులతో భాగస్వామ్యం చేయండి.', copy: 'కాపీ', close: 'మూసివేయి', ago: 'క్రితం', days: 'రోజులు', hours: 'గంటలు', minutes: 'నిమిషాలు', today: 'ఈరోజు', selectReason: 'కారణం ఎంచుకోండి', reportDetails: 'అదనపు వివరాలు (ఐచ్ఛికం)', reportSuccess: 'నివేదిక సమర్పించబడింది', reportError: 'దయచేసి కారణం ఎంచుకోండి', copied: 'లింక్ కాపీ చేయబడింది' }
+    };
+
+    let currentLang = localStorage.getItem('kaybo_language') || 'en';
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('kaybo_language', lang);
+      document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      applyTranslations();
+    }
+    function applyTranslations() {
+      const t = translations[currentLang] || translations.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+    }
+
+    // ============================================================
+    // DARK MODE
+    // ============================================================
+    let isDarkMode = localStorage.getItem('kaybo_darkmode') !== 'false';
+    function initDarkMode() {
+      if (!isDarkMode) { document.body.setAttribute('data-theme', 'light'); document.getElementById('darkModeToggle').classList.remove('active'); }
+      else { document.body.setAttribute('data-theme', 'dark'); document.getElementById('darkModeToggle').classList.add('active'); }
+    }
+    function toggleDarkMode() {
+      isDarkMode = !isDarkMode; localStorage.setItem('kaybo_darkmode', isDarkMode);
+      document.body.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
+      document.getElementById('darkModeToggle').classList.toggle('active', isDarkMode);
+    }
+
+    // ============================================================
+    // NAVIGATION
+    // ============================================================
+    function toggleNavDrawer() { const d = document.getElementById('navDrawer'); const h = document.getElementById('hamburger'); d.classList.toggle('active'); h.classList.toggle('active'); }
+    function toggleSidebarDrawer() { document.getElementById('sidebarDrawer').classList.toggle('active'); }
+    function navigateTo(e, url) { e.preventDefault(); const t = document.getElementById('pageTransition'); t.classList.add('active'); setTimeout(() => { window.location.href = url; }, 400); }
+    function goBack() { window.history.back(); }
+
+    // ============================================================
+    // HEADER SCROLL
+    // ============================================================
+    function initHeaderScroll() {
+      const header = document.getElementById('mainHeader');
+      window.addEventListener('scroll', () => { if (window.scrollY > 50) header.classList.add('scrolled'); else header.classList.remove('scrolled'); });
+    }
+
+    // ============================================================
+    // CUSTOM CURSOR
+    // ============================================================
+    function initCustomCursor() {
+      const cursor = document.getElementById('customCursor');
+      if (window.matchMedia('(pointer: coarse)').matches) return;
+      document.addEventListener('mousemove', (e) => { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; });
+      document.querySelectorAll('a, button, .related-card, .hamburger, .action-btn').forEach(el => {
+        el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+        el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+      });
+    }
+
+    // ============================================================
+    // TOAST
+    // ============================================================
+    function showToast(message, type) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div'); toast.className = 'toast toast-' + type; toast.textContent = message;
+      container.appendChild(toast); requestAnimationFrame(() => toast.classList.add('show'));
+      setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3000);
+    }
+
+    // ============================================================
+    // TIME AGO
+    // ============================================================
+    function timeAgo(timestamp) {
+      const t = translations[currentLang] || translations.en;
+      const diff = Date.now() - timestamp;
+      const days = Math.floor(diff / 86400000);
+      if (days > 365) return Math.floor(days / 365) + 'y ' + t.ago;
+      if (days > 30) return Math.floor(days / 30) + 'mo ' + t.ago;
+      if (days > 0) return days + 'd ' + t.ago;
+      const hours = Math.floor(diff / 3600000);
+      if (hours > 0) return hours + 'h ' + t.ago;
+      const mins = Math.floor(diff / 60000);
+      if (mins > 0) return mins + 'm ' + t.ago;
+      return t.today;
+    }
+    function formatDate(timestamp) {
+      const d = new Date(timestamp);
+      return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    // ============================================================
+    // FORMAT NUMBER
+    // ============================================================
+    function formatNumber(num) { if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M'; if (num >= 1000) return (num / 1000).toFixed(1) + 'K'; return num.toString(); }
+
+    // ============================================================
+    // LOAD VIDEO DATA
+    // ============================================================
+    function loadVideoData() {
+      if (!videoId) { showToast('Video not found', 'error'); return; }
+      db.ref('videos/' + videoId).once('value', snap => {
+        const video = snap.val();
+        if (!video) { showToast('Video not found', 'error'); return; }
+        currentVideo = video;
+        currentVideo._id = videoId;
+
+        // Update page title and SEO
+        document.title = video.title + ' - KAYBO';
+        document.querySelector('meta[name="description"]').content = video.description ? video.description.substring(0, 160) : 'Watch ' + video.title + ' on KAYBO';
+
+        // Set thumbnail
+        document.getElementById('thumbnailImg').src = video.thumbnail;
+        document.getElementById('videoTitle').textContent = video.title;
+        document.getElementById('metaViews').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> ' + formatNumber(video.views || 0) + ' views';
+        document.getElementById('metaDate').textContent = formatDate(video.uploadDate || Date.now());
+        document.getElementById('metaCategory').textContent = video.category || 'General';
+        document.getElementById('videoDescription').textContent = video.description || '';
+        document.getElementById('likeCount').textContent = formatNumber(video.likes || 0);
+        document.getElementById('dislikeCount').textContent = formatNumber(video.dislikes || 0);
+        document.getElementById('statViews').textContent = formatNumber(video.views || 0);
+        document.getElementById('statLikes').textContent = formatNumber(video.likes || 0);
+        document.getElementById('statSaves').textContent = formatNumber(video.saves || 0);
+
+        // Check device interactions
+        checkDeviceInteractions();
+
+        // Setup video player
+        if (video.isHtml5 && video.videoUrl) {
+          const vid = document.getElementById('mainVideo');
+          vid.src = video.videoUrl;
+          document.getElementById('playerThumbnail').style.display = 'flex';
+        } else if (video.videoUrl) {
+          // External link - clicking thumbnail opens in new tab
+          document.getElementById('playerThumbnail').onclick = () => { window.open(video.videoUrl, '_blank'); };
+        }
+
+        // Hide loader
+        document.getElementById('loaderOverlay').classList.add('hidden');
+
+        // Record view if not already viewed
+        recordView();
+
+        // Load related videos
+        loadRelatedVideos();
+      });
+    }
+
+    // ============================================================
+    // CHECK DEVICE INTERACTIONS
+    // ============================================================
+    function checkDeviceInteractions() {
+      db.ref('deviceLikes/' + deviceId + '/videos/' + videoId).once('value', snap => {
+        const val = snap.val();
+        if (val === true) { videoLiked = true; document.getElementById('likeBtn').classList.add('liked'); }
+        else if (val === false) { videoDisliked = true; document.getElementById('dislikeBtn').classList.add('disliked'); }
+      });
+      const saved = JSON.parse(localStorage.getItem('kaybo_saved') || '[]');
+      if (saved.includes(videoId)) { videoSaved = true; document.getElementById('saveBtn').classList.add('saved'); document.getElementById('saveText').textContent = 'Saved'; }
+    }
+
+    // ============================================================
+    // RECORD VIEW (one per device)
+    // ============================================================
+    function recordView() {
+      db.ref('deviceViews/' + deviceId + '/videos/' + videoId).once('value', snap => {
+        if (!snap.exists()) {
+          db.ref('videos/' + videoId + '/views').transaction(v => (v || 0) + 1);
+          db.ref('deviceViews/' + deviceId + '/videos/' + videoId).set(Date.now());
+        }
+      });
+    }
+
+    // ============================================================
+    // VIDEO PLAYER
+    // ============================================================
+    function startPlayback() {
+      if (!currentVideo) return;
+      if (currentVideo.isHtml5 && currentVideo.videoUrl) {
+        const vid = document.getElementById('mainVideo');
+        const thumb = document.getElementById('playerThumbnail');
+        vid.style.display = 'block'; thumb.style.display = 'none';
+        vid.play();
+        updatePlayButton(true);
+      } else if (currentVideo.videoUrl) {
+        window.open(currentVideo.videoUrl, '_blank');
+      }
+    }
+    function togglePlayPause() {
+      const vid = document.getElementById('mainVideo');
+      if (vid.paused) { vid.play(); updatePlayButton(true); }
+      else { vid.pause(); updatePlayButton(false); }
+    }
+    function updatePlayButton(isPlaying) {
+      const btn = document.getElementById('playPauseBtn');
+      if (isPlaying) btn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+      else btn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>';
+    }
+    function seekVideo(e) {
+      const vid = document.getElementById('mainVideo');
+      const bar = document.getElementById('progressBar');
+      const rect = bar.getBoundingClientRect();
+      const pct = (e.clientX - rect.left) / rect.width;
+      vid.currentTime = pct * vid.duration;
+    }
+    function setVolume(val) { document.getElementById('mainVideo').volume = val / 100; }
+    function toggleMute() { const vid = document.getElementById('mainVideo'); vid.muted = !vid.muted; }
+    function toggleFullscreen() {
+      const container = document.getElementById('playerContainer');
+      if (document.fullscreenElement) document.exitFullscreen();
+      else container.requestFullscreen();
+    }
+
+    // Video events
+    document.getElementById('mainVideo').addEventListener('timeupdate', function() {
+      const pct = (this.currentTime / this.duration) * 100;
+      document.getElementById('progressFill').style.width = pct + '%';
+      const cur = Math.floor(this.currentTime);
+      const dur = Math.floor(this.duration || 0);
+      document.getElementById('timeDisplay').textContent = formatTime(cur) + ' / ' + formatTime(dur);
+    });
+    document.getElementById('mainVideo').addEventListener('ended', () => updatePlayButton(false));
+    function formatTime(s) { const m = Math.floor(s / 60); const sec = s % 60; return m + ':' + (sec < 10 ? '0' : '') + sec; }
+
+    // ============================================================
+    // LIKE / DISLIKE
+    // ============================================================
+    function handleLike() {
+      if (videoDisliked) handleDislike(); // remove dislike first
+      const btn = document.getElementById('likeBtn');
+      const countEl = document.getElementById('likeCount');
+      if (videoLiked) {
+        db.ref('videos/' + videoId + '/likes').transaction(v => Math.max(0, (v || 0) - 1));
+        db.ref('deviceLikes/' + deviceId + '/videos/' + videoId).remove();
+        btn.classList.remove('liked'); videoLiked = false;
+        const cur = parseInt(countEl.textContent.replace(/[^0-9]/g, '')) || 0;
+        countEl.textContent = formatNumber(Math.max(0, cur - 1));
+      } else {
+        db.ref('videos/' + videoId + '/likes').transaction(v => (v || 0) + 1);
+        db.ref('deviceLikes/' + deviceId + '/videos/' + videoId).set(true);
+        btn.classList.add('liked'); videoLiked = true;
+        const cur = currentVideo.likes || 0;
+        countEl.textContent = formatNumber(cur + 1);
+        showToast('Liked!', 'success');
+      }
+    }
+    function handleDislike() {
+      if (videoLiked) handleLike(); // remove like first
+      const btn = document.getElementById('dislikeBtn');
+      const countEl = document.getElementById('dislikeCount');
+      if (videoDisliked) {
+        db.ref('videos/' + videoId + '/dislikes').transaction(v => Math.max(0, (v || 0) - 1));
+        db.ref('deviceLikes/' + deviceId + '/videos/' + videoId).remove();
+        btn.classList.remove('disliked'); videoDisliked = false;
+        const cur = parseInt(countEl.textContent.replace(/[^0-9]/g, '')) || 0;
+        countEl.textContent = formatNumber(Math.max(0, cur - 1));
+      } else {
+        db.ref('videos/' + videoId + '/dislikes').transaction(v => (v || 0) + 1);
+        db.ref('deviceLikes/' + deviceId + '/videos/' + videoId).set(false);
+        btn.classList.add('disliked'); videoDisliked = true;
+        const cur = currentVideo.dislikes || 0;
+        countEl.textContent = formatNumber(cur + 1);
+      }
+    }
+
+    // ============================================================
+    // SAVE
+    // ============================================================
+    function handleSave() {
+      let saved = JSON.parse(localStorage.getItem('kaybo_saved') || '[]');
+      const btn = document.getElementById('saveBtn');
+      const text = document.getElementById('saveText');
+      if (videoSaved) {
+        saved = saved.filter(id => id !== videoId);
+        btn.classList.remove('saved'); text.textContent = 'Save';
+        videoSaved = false; showToast('Removed from saved', 'warning');
+      } else {
+        saved.push(videoId);
+        btn.classList.add('saved'); text.textContent = 'Saved';
+        videoSaved = true; showToast('Saved!', 'success');
+        db.ref('videos/' + videoId + '/saves').transaction(v => (v || 0) + 1);
+      }
+      localStorage.setItem('kaybo_saved', JSON.stringify(saved));
+    }
+
+    // ============================================================
+    // DESCRIPTION TOGGLE
+    // ============================================================
+    function toggleDescription() {
+      const desc = document.getElementById('videoDescription');
+      const toggle = document.getElementById('descToggle');
+      desc.classList.toggle('expanded');
+      toggle.classList.toggle('expanded');
+      const t = translations[currentLang] || translations.en;
+      toggle.childNodes[0].textContent = desc.classList.contains('expanded') ? t.showLess + ' ' : t.showMore + ' ';
+    }
+
+    // ============================================================
+    // REPORT MODAL
+    // ============================================================
+    function openReportModal() { document.getElementById('reportModal').classList.add('active'); }
+    function closeReportModal() { document.getElementById('reportModal').classList.remove('active'); }
+    function submitReport() {
+      const reason = document.getElementById('reportReason').value;
+      const details = document.getElementById('reportDetails').value;
+      const t = translations[currentLang] || translations.en;
+      if (!reason) { showToast(t.reportError, 'error'); return; }
+      db.ref('reports').push({ contentId: videoId, contentType: 'video', reason: reason, details: details, timestamp: Date.now(), deviceId: deviceId });
+      db.ref('videos/' + videoId + '/reports').transaction(v => (v || 0) + 1);
+      showToast(t.reportSuccess, 'success');
+      closeReportModal();
+      document.getElementById('reportReason').value = '';
+      document.getElementById('reportDetails').value = '';
+    }
+
+    // ============================================================
+    // SHARE MODAL
+    // ============================================================
+    function openShareModal() {
+      document.getElementById('shareModal').classList.add('active');
+      document.getElementById('shareUrlInput').value = window.location.href;
+    }
+    function closeShareModal() { document.getElementById('shareModal').classList.remove('active'); }
+    function copyShareUrl() {
+      const input = document.getElementById('shareUrlInput');
+      input.select(); document.execCommand('copy');
+      const t = translations[currentLang] || translations.en;
+      showToast(t.copied, 'success');
+    }
+    function shareNative() { if (navigator.share) navigator.share({ title: currentVideo.title, url: window.location.href }); }
+    function shareToTwitter() { window.open('https://twitter.com/intent/tweet?url=' + encodeURIComponent(window.location.href) + '&text=' + encodeURIComponent(currentVideo.title), '_blank'); }
+    function shareToFacebook() { window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.href), '_blank'); }
+
+    // ============================================================
+    // RELATED VIDEOS
+    // ============================================================
+    let lastRelatedKey = null;
+    function loadRelatedVideos() {
+      let query = db.ref('videos').orderByKey().limitToFirst(20);
+      if (videoId) query = db.ref('videos').orderByKey().startAfter(videoId).limitToFirst(20);
+      query.once('value', snap => {
+        const data = snap.val(); if (!data) return;
+        const grid = document.getElementById('relatedGrid');
+        Object.keys(data).forEach(key => {
+          if (key === videoId) return;
+          const video = data[key];
+          grid.innerHTML += `
+            <div class="related-card" onclick="goToVideo('${key}')">
+              <div class="related-thumb">
+                <img src="${video.thumbnail}" alt="${video.title}" loading="lazy">
+                <span class="related-duration">${video.duration || '0:00'}</span>
+              </div>
+              <div class="related-body">
+                <div class="related-card-title">${video.title}</div>
+                <div class="related-card-meta">${formatNumber(video.views || 0)} views</div>
+              </div>
+            </div>
+          `;
+        });
+      });
+    }
+    function goToVideo(id) {
+      const transition = document.getElementById('pageTransition');
+      transition.classList.add('active');
+      setTimeout(() => { window.location.href = 'videodets.html?id=' + id; }, 400);
+    }
+
+    // Infinite scroll for related
+    window.addEventListener('scroll', () => {
+      if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 1000) {
+        // Could load more related here
+      }
+    });
+
+    // Close modals on overlay click
+    document.getElementById('reportModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeReportModal(); });
+    document.getElementById('shareModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeShareModal(); });
+
+    // ============================================================
+    // INITIALIZATION
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initDarkMode();
+      initHeaderScroll();
+      initCustomCursor();
+      applyTranslations();
+      loadVideoData();
+    });
+  </script>
+</body>
+</html>

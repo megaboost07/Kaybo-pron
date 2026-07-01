@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Browse photos on KAYBO - Premium streaming platform for immersive photo content.">
+  <meta name="author" content="KAYBO">
+  <meta name="theme-color" content="#050505">
+  <title>Photos - KAYBO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <style>
+    /* ============================================================
+       KAYBO PHOTO PAGE - GLOBAL STYLES
+       ============================================================ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg-primary: #050505; --bg-secondary: #141414; --bg-card: #1a1a1a;
+      --text-primary: #ffffff; --text-secondary: #888888; --text-muted: #555555;
+      --accent: #FF6B35; --accent-hover: #e55a2b; --border: #2a2a2a;
+      --success: #4CAF50; --error: #f44336; --warning: #FF9800;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    }
+    [data-theme="light"] {
+      --bg-primary: #f5f5f5; --bg-secondary: #e8e8e8; --bg-card: #ffffff;
+      --text-primary: #111111; --text-secondary: #555555; --text-muted: #999999;
+      --border: #d0d0d0;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans); background: var(--bg-primary);
+      color: var(--text-primary); overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { border: none; background: none; cursor: pointer; font-family: inherit; color: inherit; }
+    img { max-width: 100%; display: block; }
+    ul, ol { list-style: none; }
+    input, textarea, select { font-family: inherit; outline: none; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    [data-theme="light"] ::-webkit-scrollbar-thumb { background: #aaa; }
+
+    /* ============================================================
+       CUSTOM CURSOR
+       ============================================================ */
+    .custom-cursor {
+      position: fixed; width: 8px; height: 8px; background: #fff;
+      border-radius: 50%; pointer-events: none; z-index: 99999;
+      transition: width 0.3s, height: 0.3s, background 0.3s;
+      transform: translate(-50%, -50%); mix-blend-mode: difference;
+    }
+    .custom-cursor.hovering { width: 40px; height: 40px; background: rgba(255,255,255,0.3); border: 2px solid #fff; }
+    @media (max-width: 768px) { .custom-cursor { display: none; } }
+
+    /* ============================================================
+       LOADING SPINNER
+       ============================================================ */
+    .loader-overlay {
+      position: fixed; inset: 0; background: var(--bg-primary); z-index: 20000;
+      display: flex; align-items: center; justify-content: center; flex-direction: column;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    .loader-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-spinner {
+      width: 48px; height: 48px; border: 3px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-text { margin-top: 16px; font-size: 12px; color: var(--text-secondary); letter-spacing: 2px; text-transform: uppercase; }
+
+    /* ============================================================
+       TOAST NOTIFICATIONS
+       ============================================================ */
+    .toast-container {
+      position: fixed; top: 80px; right: 20px; z-index: 30000;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .toast {
+      padding: 14px 20px; border-radius: 2px; font-size: 13px; font-weight: 500;
+      color: #fff; transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      min-width: 260px; max-width: 360px; word-break: break-word;
+    }
+    .toast.show { transform: translateX(0); }
+    .toast-success { background: var(--success); }
+    .toast-error { background: var(--error); }
+    .toast-warning { background: var(--warning); color: #000; }
+
+    /* ============================================================
+       HEADER
+       ============================================================ */
+    .main-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 16px 24px; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.3s ease, backdrop-filter 0.3s ease;
+    }
+    .main-header.scrolled { background: rgba(5,5,5,0.85); backdrop-filter: blur(20px); }
+    [data-theme="light"] .main-header.scrolled { background: rgba(245,245,245,0.9); }
+    .header-logo { font-family: var(--font-serif); font-size: 24px; font-weight: 700; color: var(--text-primary); letter-spacing: 3px; cursor: pointer; }
+    .header-logo span { color: var(--accent); }
+    .hamburger { width: 28px; height: 20px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; z-index: 10001; }
+    .hamburger span { display: block; height: 2px; background: var(--text-primary); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); }
+    .hamburger.active span:nth-child(2) { transform: rotate(-45deg) translate(0px, 0px); }
+
+    /* ============================================================
+       NAVIGATION DRAWER
+       ============================================================ */
+    .nav-drawer { position: fixed; inset: 0; z-index: 9999; visibility: hidden; pointer-events: none; }
+    .nav-drawer.active { visibility: visible; pointer-events: all; }
+    .nav-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 100%; max-width: 500px; background: var(--bg-primary); border-left: 1px solid var(--border); transform: translateX(100%); transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; justify-content: center; padding: 60px 50px; }
+    .nav-drawer.active .nav-panel { transform: translateX(0); }
+    .nav-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); opacity: 0; transition: opacity 0.5s ease; }
+    .nav-drawer.active .nav-overlay { opacity: 1; }
+    .nav-link { font-family: var(--font-serif); font-size: 42px; font-weight: 400; color: var(--text-primary); padding: 12px 0; display: block; transition: color 0.3s ease, transform 0.3s ease; opacity: 0; transform: translateY(40px); }
+    .nav-link:hover { color: var(--text-secondary); transform: translateX(10px); }
+    .nav-link::after { content: ''; display: block; height: 1px; background: var(--border); margin-top: 8px; transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease; }
+    .nav-link:hover::after { transform: scaleX(1); }
+    .nav-drawer.active .nav-link { opacity: 1; transform: translateY(0); transition: opacity 0.6s ease, transform 0.6s ease, color 0.3s ease; }
+    .nav-drawer.active .nav-link:nth-child(1) { transition-delay: 0.15s; }
+    .nav-drawer.active .nav-link:nth-child(2) { transition-delay: 0.22s; }
+    .nav-drawer.active .nav-link:nth-child(3) { transition-delay: 0.29s; }
+    .nav-drawer.active .nav-link:nth-child(4) { transition-delay: 0.36s; }
+    .nav-drawer.active .nav-link:nth-child(5) { transition-delay: 0.43s; }
+    .nav-drawer.active .nav-link:nth-child(6) { transition-delay: 0.50s; }
+    .nav-footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ============================================================
+       SIDEBAR DRAWER
+       ============================================================ */
+    .sidebar-drawer { position: fixed; inset: 0; z-index: 9998; visibility: hidden; pointer-events: none; }
+    .sidebar-drawer.active { visibility: visible; pointer-events: all; }
+    .sidebar-panel { position: absolute; left: 0; top: 0; bottom: 0; width: 320px; background: var(--bg-secondary); border-right: 1px solid var(--border); transform: translateX(-100%); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); padding: 80px 24px 24px; overflow-y: auto; }
+    .sidebar-drawer.active .sidebar-panel { transform: translateX(0); }
+    .sidebar-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); opacity: 0; transition: opacity 0.4s ease; }
+    .sidebar-drawer.active .sidebar-overlay { opacity: 1; }
+    .sidebar-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); margin-bottom: 16px; }
+    .sidebar-section { margin-bottom: 32px; }
+    .sidebar-option { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; transition: color 0.2s; }
+    .sidebar-option:hover { color: var(--accent); }
+    .sidebar-option-label { font-size: 14px; }
+    .toggle-switch { width: 44px; height: 24px; background: var(--border); border-radius: 12px; position: relative; transition: background 0.3s; }
+    .toggle-switch.active { background: var(--accent); }
+    .toggle-switch::after { content: ''; position: absolute; width: 20px; height: 20px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: transform 0.3s; }
+    .toggle-switch.active::after { transform: translateX(20px); }
+    .lang-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .lang-btn { padding: 10px; font-size: 12px; border: 1px solid var(--border); border-radius: 2px; text-align: center; transition: all 0.2s; color: var(--text-secondary); }
+    .lang-btn:hover { border-color: var(--text-primary); color: var(--text-primary); }
+    .lang-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .sidebar-link { display: block; padding: 10px 0; font-size: 13px; color: var(--text-secondary); transition: color 0.2s; }
+    .sidebar-link:hover { color: var(--text-primary); }
+
+    /* ============================================================
+       HERO SECTION FOR PHOTOS
+       ============================================================ */
+    .photo-hero {
+      position: relative; width: 100%; min-height: 40vh;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg-secondary); margin-top: 56px;
+    }
+    .photo-hero-content { text-align: center; padding: 60px 20px; }
+    .photo-hero-title {
+      font-family: var(--font-serif); font-size: clamp(32px, 6vw, 56px);
+      font-weight: 400; line-height: 1.1; margin-bottom: 12px;
+    }
+    .photo-hero-subtitle { font-size: 13px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 3px; }
+
+    /* ============================================================
+       SEARCH BAR
+       ============================================================ */
+    .search-section { padding: 30px 24px 10px; max-width: 800px; margin: 0 auto; }
+    .search-box {
+      display: flex; align-items: center; gap: 16px;
+      border-bottom: 2px solid var(--border); padding-bottom: 12px;
+      transition: border-color 0.3s;
+    }
+    .search-box:focus-within { border-color: var(--accent); }
+    .search-box svg { width: 24px; height: 24px; color: var(--text-secondary); flex-shrink: 0; }
+    .search-input {
+      flex: 1; background: transparent; border: none; color: var(--text-primary);
+      font-size: 20px; font-family: var(--font-sans);
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-clear {
+      font-size: 12px; color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: 1px; cursor: pointer; transition: color 0.2s; flex-shrink: 0;
+    }
+    .search-clear:hover { color: var(--accent); }
+    @media (max-width: 768px) {
+      .search-section { padding: 20px 12px 10px; }
+      .search-input { font-size: 16px; }
+    }
+
+    /* ============================================================
+       CATEGORY FILTERS
+       ============================================================ */
+    .category-section { padding: 10px 24px 20px; max-width: 1400px; margin: 0 auto; }
+    .category-list { display: flex; gap: 10px; flex-wrap: wrap; }
+    .category-chip {
+      padding: 8px 16px; border: 1px solid var(--border); border-radius: 20px;
+      font-size: 12px; font-weight: 500; color: var(--text-secondary);
+      cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .category-chip:hover { border-color: var(--text-primary); color: var(--text-primary); }
+    .category-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* ============================================================
+       PHOTO GRID
+       ============================================================ */
+    .photo-section { padding: 20px 24px 40px; max-width: 1400px; margin: 0 auto; }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .photo-card {
+      cursor: pointer; transition: transform 0.4s ease, box-shadow 0.4s ease;
+      border-radius: 12px; overflow: hidden; background: var(--bg-card);
+      position: relative;
+    }
+    .photo-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(0,0,0,0.4); }
+    .photo-thumb { position: relative; width: 100%; aspect-ratio: 4/3; overflow: hidden; background: var(--bg-secondary); }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease, opacity 0.4s ease; opacity: 0; }
+    .photo-thumb img.loaded { opacity: 1; }
+    .photo-card:hover .photo-thumb img { transform: scale(1.08); }
+    .photo-lqip {
+      position: absolute; inset: 0; filter: blur(20px); transform: scale(1.1);
+      opacity: 1; transition: opacity 0.5s ease; background-size: cover; background-position: center;
+    }
+    .photo-lqip.hidden { opacity: 0; }
+    .photo-overlay {
+      position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 50%);
+      display: flex; align-items: flex-end; padding: 16px;
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    .photo-card:hover .photo-overlay { opacity: 1; }
+    .photo-overlay-stats { display: flex; gap: 16px; color: #fff; font-size: 12px; }
+    .photo-overlay-stats span { display: flex; align-items: center; gap: 4px; }
+    .photo-body { padding: 14px; }
+    .photo-title { font-size: 14px; font-weight: 600; line-height: 1.4; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text-primary); }
+    .photo-meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-secondary); }
+    .photo-meta span { display: flex; align-items: center; gap: 4px; }
+    .like-bar { width: 100%; height: 3px; background: var(--border); margin-top: 10px; border-radius: 2px; overflow: hidden; }
+    .like-bar-fill { height: 100%; background: linear-gradient(90deg, var(--success), var(--accent)); border-radius: 2px; transition: width 0.6s ease; }
+    .like-percentage { font-size: 11px; color: var(--success); margin-top: 6px; text-align: right; }
+    @media (max-width: 768px) {
+      .photo-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+      .photo-section { padding: 16px 12px 30px; }
+      .photo-body { padding: 10px; }
+      .photo-title { font-size: 12px; }
+      .category-section { padding: 10px 12px 16px; }
+    }
+
+    /* ============================================================
+       INFINITE SCROLL
+       ============================================================ */
+    .infinite-loader { display: flex; align-items: center; justify-content: center; padding: 40px; gap: 12px; opacity: 0; transition: opacity 0.3s; }
+    .infinite-loader.visible { opacity: 1; }
+    .infinite-loader span { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ============================================================
+       EMPTY STATE
+       ============================================================ */
+    .empty-state { text-align: center; padding: 80px 20px; }
+    .empty-state svg { width: 64px; height: 64px; margin: 0 auto 16px; color: var(--text-muted); }
+    .empty-state p { font-size: 14px; color: var(--text-secondary); }
+
+    /* ============================================================
+       BOTTOM NAVIGATION
+       ============================================================ */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000; background: rgba(5,5,5,0.95); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: none; }
+    [data-theme="light"] .bottom-nav { background: rgba(245,245,245,0.95); }
+    .bottom-nav-inner { display: flex; justify-content: space-around; align-items: center; padding: 8px 0; }
+    .bottom-nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 16px; color: var(--text-muted); transition: color 0.2s; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+    .bottom-nav-item.active { color: var(--accent); }
+    .bottom-nav-item svg { width: 22px; height: 22px; }
+    @media (max-width: 768px) { .bottom-nav { display: block; } .main-header { padding: 12px 16px; } }
+
+    /* ============================================================
+       PAGE TRANSITION
+       ============================================================ */
+    .page-transition { position: fixed; inset: 0; background: var(--bg-primary); z-index: 50000; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+    .page-transition.active { opacity: 1; pointer-events: all; }
+
+    /* ============================================================
+       MASONRY VARIANT
+       ============================================================ */
+    .photo-grid.masonry { display: block; column-count: 4; column-gap: 20px; }
+    .photo-grid.masonry .photo-card { break-inside: avoid; margin-bottom: 20px; }
+    @media (max-width: 1024px) { .photo-grid.masonry { column-count: 3; } }
+    @media (max-width: 768px) { .photo-grid.masonry { column-count: 2; column-gap: 12px; } .photo-grid.masonry .photo-card { margin-bottom: 12px; } }
+  </style>
+</head>
+<body data-theme="dark">
+
+  <!-- ==================== CUSTOM CURSOR ==================== -->
+  <div class="custom-cursor" id="customCursor"></div>
+
+  <!-- ==================== PAGE TRANSITION ==================== -->
+  <div class="page-transition" id="pageTransition"></div>
+
+  <!-- ==================== LOADER ==================== -->
+  <div class="loader-overlay" id="loaderOverlay">
+    <div class="loader-spinner"></div>
+    <div class="loader-text">Loading</div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="main-header" id="mainHeader">
+    <a href="index.html" class="header-logo" onclick="navigateTo(event, 'index.html')">K<span>A</span>YBO</a>
+    <div class="hamburger" id="hamburger" onclick="toggleNavDrawer()">
+      <span></span><span></span>
+    </div>
+  </header>
+
+  <!-- ==================== NAVIGATION DRAWER ==================== -->
+  <div class="nav-drawer" id="navDrawer">
+    <div class="nav-overlay" onclick="toggleNavDrawer()"></div>
+    <div class="nav-panel">
+      <a href="index.html" class="nav-link" onclick="navigateTo(event, 'index.html')">Home</a>
+      <a href="photo.html" class="nav-link" onclick="navigateTo(event, 'photo.html')">Photos</a>
+      <a href="search.html" class="nav-link" onclick="navigateTo(event, 'search.html')">Search</a>
+      <a href="save.html" class="nav-link" onclick="navigateTo(event, 'save.html')">Saved</a>
+      <a href="about.html" class="nav-link" onclick="navigateTo(event, 'about.html')">About</a>
+      <a href="#" class="nav-link" onclick="toggleSidebarDrawer(); toggleNavDrawer(); return false;">Settings</a>
+      <div class="nav-footer"> KAYBO 2026. All rights reserved.</div>
+    </div>
+  </div>
+
+  <!-- ==================== SIDEBAR DRAWER ==================== -->
+  <div class="sidebar-drawer" id="sidebarDrawer">
+    <div class="sidebar-overlay" onclick="toggleSidebarDrawer()"></div>
+    <div class="sidebar-panel">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Appearance</div>
+        <div class="sidebar-option" onclick="toggleDarkMode()">
+          <span class="sidebar-option-label">Dark Mode</span>
+          <div class="toggle-switch active" id="darkModeToggle"></div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Language</div>
+        <div class="lang-grid">
+          <button class="lang-btn active" onclick="setLanguage('en')">English</button>
+          <button class="lang-btn" onclick="setLanguage('hi')">Hindi</button>
+          <button class="lang-btn" onclick="setLanguage('bn')">Bangla</button>
+          <button class="lang-btn" onclick="setLanguage('es')">Spanish</button>
+          <button class="lang-btn" onclick="setLanguage('pt')">Portuguese</button>
+          <button class="lang-btn" onclick="setLanguage('ja')">Japanese</button>
+          <button class="lang-btn" onclick="setLanguage('ru')">Russian</button>
+          <button class="lang-btn" onclick="setLanguage('de')">German</button>
+          <button class="lang-btn" onclick="setLanguage('fr')">French</button>
+          <button class="lang-btn" onclick="setLanguage('ar')">Arabic</button>
+          <button class="lang-btn" onclick="setLanguage('id')">Indonesian</button>
+          <button class="lang-btn" onclick="setLanguage('ta')">Tamil</button>
+          <button class="lang-btn" onclick="setLanguage('te')">Telugu</button>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Legal</div>
+        <a href="privacypolicy.html" class="sidebar-link" onclick="navigateTo(event, 'privacypolicy.html')">Privacy Policy</a>
+        <a href="termsconditions.html" class="sidebar-link" onclick="navigateTo(event, 'termsconditions.html')">Terms & Conditions</a>
+        <a href="disclaimer.html" class="sidebar-link" onclick="navigateTo(event, 'disclaimer.html')">Disclaimer</a>
+        <a href="18+Policy.html" class="sidebar-link" onclick="navigateTo(event, '18+Policy.html')">18+ Policy</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HERO ==================== -->
+  <section class="photo-hero">
+    <div class="photo-hero-content">
+      <h1 class="photo-hero-title" id="heroTitle">Photo Gallery</h1>
+      <p class="photo-hero-subtitle" id="heroSubtitle">DISCOVER VISUAL STORIES</p>
+    </div>
+  </section>
+
+  <!-- ==================== SEARCH ==================== -->
+  <section class="search-section">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search photos..." oninput="handleSearch(this.value)">
+      <span class="search-clear" onclick="clearSearch()">Clear</span>
+    </div>
+  </section>
+
+  <!-- ==================== CATEGORY FILTERS ==================== -->
+  <section class="category-section">
+    <div class="category-list" id="categoryList">
+      <div class="category-chip active" onclick="filterCategory('all')">All</div>
+      <div class="category-chip" onclick="filterCategory('nature')">Nature</div>
+      <div class="category-chip" onclick="filterCategory('portrait')">Portrait</div>
+      <div class="category-chip" onclick="filterCategory('architecture')">Architecture</div>
+      <div class="category-chip" onclick="filterCategory('abstract')">Abstract</div>
+      <div class="category-chip" onclick="filterCategory('urban')">Urban</div>
+      <div class="category-chip" onclick="filterCategory('fashion')">Fashion</div>
+      <div class="category-chip" onclick="filterCategory('travel')">Travel</div>
+    </div>
+  </section>
+
+  <!-- ==================== PHOTO GRID ==================== -->
+  <section class="photo-section">
+    <div class="photo-grid" id="photoGrid"></div>
+    <div class="infinite-loader" id="infiniteLoader">
+      <div class="loader-spinner" style="width:24px;height:24px;border-width:2px;"></div>
+      <span>Loading more</span>
+    </div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      <p>No photos found</p>
+    </div>
+  </section>
+
+  <!-- ==================== BOTTOM NAVIGATION ==================== -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <a href="index.html" class="bottom-nav-item" onclick="navigateTo(event, 'index.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </a>
+      <a href="photo.html" class="bottom-nav-item active" onclick="navigateTo(event, 'photo.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>Photos</span>
+      </a>
+      <a href="search.html" class="bottom-nav-item" onclick="navigateTo(event, 'search.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <span>Search</span>
+      </a>
+      <a href="save.html" class="bottom-nav-item" onclick="navigateTo(event, 'save.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+        <span>Saved</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    // ============================================================
+    // FIREBASE
+    // ============================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBQnUabSu6WGbq1te-hBEAYPZdOO93_Mfk",
+      authDomain: "mega-store-2025.firebaseapp.com",
+      databaseURL: "https://mega-store-2025-default-rtdb.firebaseio.com",
+      projectId: "mega-store-2025",
+      storageBucket: "mega-store-2025.firebasestorage.app",
+      messagingSenderId: "190838364165",
+      appId: "1:190838364165:web:43a969b7b852777061e46c",
+      measurementId: "G-CZR2N1HF9K"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // ============================================================
+    // DEVICE ID
+    // ============================================================
+    function getDeviceId() {
+      let deviceId = localStorage.getItem('kaybo_device_id');
+      if (!deviceId) {
+        const raw = navigator.userAgent + '|' + screen.width + 'x' + screen.height + '|' + navigator.language + '|' + Date.now();
+        let hash = 0;
+        for (let i = 0; i < raw.length; i++) { const char = raw.charCodeAt(i); hash = ((hash << 5) - hash) + char; hash |= 0; }
+        deviceId = 'd_' + Math.abs(hash).toString(36) + '_' + Math.random().toString(36).substr(2, 6);
+        localStorage.setItem('kaybo_device_id', deviceId);
+      }
+      return deviceId;
+    }
+    const deviceId = getDeviceId();
+
+    // ============================================================
+    // TRANSLATIONS
+    // ============================================================
+    const translations = {
+      en: { loading: 'Loading', heroTitle: 'Photo Gallery', heroSubtitle: 'DISCOVER VISUAL STORIES', searchPlaceholder: 'Search photos...', all: 'All', nature: 'Nature', portrait: 'Portrait', architecture: 'Architecture', abstract: 'Abstract', urban: 'Urban', fashion: 'Fashion', travel: 'Travel', clear: 'Clear', noPhotos: 'No photos found', loadingMore: 'Loading more', views: 'views', likes: 'likes', navHome: 'Home', navPhotos: 'Photos', navSearch: 'Search', navSaved: 'Saved', settings: 'Settings', appearance: 'Appearance', darkMode: 'Dark Mode', language: 'Language', legal: 'Legal', ago: 'ago', today: 'Today' },
+      hi: { loading: 'लोड हो रहा है', heroTitle: 'फोटो गैलरी', heroSubtitle: 'दृश्य कहानियों की खोज', searchPlaceholder: 'फोटो खोजें...', all: 'सभी', nature: 'प्रकृति', portrait: 'पोर्ट्रेट', architecture: 'वास्तुकला', abstract: 'अमूर्त', urban: 'शहरी', fashion: 'फैशन', travel: 'यात्रा', clear: 'साफ', noPhotos: 'कोई फोटो नहीं मिली', loadingMore: 'और लोड हो रहा है', views: 'व्यूज', likes: 'पसंद', navHome: 'होम', navPhotos: 'फोटो', navSearch: 'खोज', navSaved: 'सहेजे', settings: 'सेटिंग्स', appearance: 'दिखावट', darkMode: 'डार्क मोड', language: 'भाषा', legal: 'कानूनी', ago: 'पहले', today: 'आज' },
+      bn: { loading: 'লোড হচ্ছে', heroTitle: 'ফটো গ্যালারি', heroSubtitle: 'ভিজ্যুয়াল গল্প আবিষ্কার করুন', searchPlaceholder: 'ফটো অনুসন্ধান...', all: 'সব', nature: 'প্রকৃতি', portrait: 'পোর্ট্রেট', architecture: 'স্থাপত্য', abstract: 'অমূর্ত', urban: 'শহুরে', fashion: 'ফ্যাশন', travel: 'ভ্রমণ', clear: 'পরিষ্কার', noPhotos: 'কোনো ফটো পাওয়া যায়নি', loadingMore: 'আরও লোড হচ্ছে', views: 'ভিউ', likes: 'পছন্দ', navHome: 'হোম', navPhotos: 'ফটো', navSearch: 'অনুসন্ধান', navSaved: 'সংরক্ষিত', settings: 'সেটিংস', appearance: 'আবির্ভাব', darkMode: 'ডার্ক মোড', language: 'ভাষা', legal: 'আইনি', ago: 'আগে', today: 'আজ' },
+      es: { loading: 'Cargando', heroTitle: 'Galeria de Fotos', heroSubtitle: 'DESCUBRE HISTORIAS VISUALES', searchPlaceholder: 'Buscar fotos...', all: 'Todas', nature: 'Naturaleza', portrait: 'Retrato', architecture: 'Arquitectura', abstract: 'Abstracto', urban: 'Urbano', fashion: 'Moda', travel: 'Viajes', clear: 'Limpiar', noPhotos: 'No se encontraron fotos', loadingMore: 'Cargando mas', views: 'vistas', likes: 'me gusta', navHome: 'Inicio', navPhotos: 'Fotos', navSearch: 'Buscar', navSaved: 'Guardados', settings: 'Ajustes', appearance: 'Apariencia', darkMode: 'Modo Oscuro', language: 'Idioma', legal: 'Legal', ago: 'hace', today: 'Hoy' },
+      pt: { loading: 'Carregando', heroTitle: 'Galeria de Fotos', heroSubtitle: 'DESCUBRA HISTORIAS VISUAIS', searchPlaceholder: 'Pesquisar fotos...', all: 'Todas', nature: 'Natureza', portrait: 'Retrato', architecture: 'Arquitetura', abstract: 'Abstrato', urban: 'Urbano', fashion: 'Moda', travel: 'Viagem', clear: 'Limpar', noPhotos: 'Nenhuma foto encontrada', loadingMore: 'Carregando mais', views: 'visualizacoes', likes: 'curtidas', navHome: 'Inicio', navPhotos: 'Fotos', navSearch: 'Pesquisar', navSaved: 'Salvos', settings: 'Configuracoes', appearance: 'Apariencia', darkMode: 'Modo Escuro', language: 'Idioma', legal: 'Legal', ago: 'atras', today: 'Hoje' },
+      ja: { loading: 'ロード中', heroTitle: 'フォトギャラリー', heroSubtitle: 'ビジュアルストーリーを発見', searchPlaceholder: '写真を検索...', all: 'すべて', nature: '自然', portrait: 'ポートレート', architecture: '建築', abstract: '抽象', urban: '都市', fashion: 'ファッション', travel: '旅行', clear: 'クリア', noPhotos: '写真が見つかりません', loadingMore: 'さらに読み込み', views: '回視聴', likes: 'いいね', navHome: 'ホーム', navPhotos: '写真', navSearch: '検索', navSaved: '保存済み', settings: '設定', appearance: '外観', darkMode: 'ダークモード', language: '言語', legal: '法的', ago: '前', today: '今日' },
+      ru: { loading: 'Загрузка', heroTitle: 'Фотогалерея', heroSubtitle: 'ОТКРЫВАЙТЕ ВИЗУАЛЬНЫЕ ИСТОРИИ', searchPlaceholder: 'Поиск фото...', all: 'Все', nature: 'Природа', portrait: 'Портрет', architecture: 'Архитектура', abstract: 'Абстракция', urban: 'Город', fashion: 'Мода', travel: 'Путешествия', clear: 'Очистить', noPhotos: 'Фото не найдены', loadingMore: 'Загрузка', views: 'просмотров', likes: 'нравится', navHome: 'Главная', navPhotos: 'Фото', navSearch: 'Поиск', navSaved: 'Сохраненные', settings: 'Настройки', appearance: 'Внешний вид', darkMode: 'Темный режим', language: 'Язык', legal: 'Правовой', ago: 'назад', today: 'Сегодня' },
+      de: { loading: 'Laden', heroTitle: 'Fotogalerie', heroSubtitle: 'ENTDECKEN SIE VISUELLE GESCHICHTEN', searchPlaceholder: 'Fotos suchen...', all: 'Alle', nature: 'Natur', portrait: 'Portrat', architecture: 'Architektur', abstract: 'Abstrakt', urban: 'Urban', fashion: 'Mode', travel: 'Reise', clear: 'Loschen', noPhotos: 'Keine Fotos gefunden', loadingMore: 'Mehr laden', views: 'Aufrufe', likes: 'Gefallt mir', navHome: 'Startseite', navPhotos: 'Fotos', navSearch: 'Suche', navSaved: 'Gespeichert', settings: 'Einstellungen', appearance: 'Erscheinungsbild', darkMode: 'Dunkelmodus', language: 'Sprache', legal: 'Rechtlich', ago: 'vor', today: 'Heute' },
+      fr: { loading: 'Chargement', heroTitle: 'Galerie Photo', heroSubtitle: 'DECOUVREZ DES HISTOIRES VISUELLES', searchPlaceholder: 'Rechercher des photos...', all: 'Toutes', nature: 'Nature', portrait: 'Portrait', architecture: 'Architecture', abstract: 'Abstrait', urban: 'Urbain', fashion: 'Mode', travel: 'Voyage', clear: 'Effacer', noPhotos: 'Aucune photo trouvee', loadingMore: 'Chargement', views: 'vues', likes: 'j aime', navHome: 'Accueil', navPhotos: 'Photos', navSearch: 'Rechercher', navSaved: 'Enregistres', settings: 'Parametres', appearance: 'Apparence', darkMode: 'Mode Sombre', language: 'Langue', legal: 'Mentions', ago: 'il y a', today: 'Aujourd hui' },
+      ar: { loading: 'جاري التحميل', heroTitle: 'معرض الصور', heroSubtitle: 'اكتشف قصصاً بصرية', searchPlaceholder: 'البحث في الصور...', all: 'الكل', nature: 'طبيعة', portrait: 'صورة شخصية', architecture: 'عمارة', abstract: 'تجريدي', urban: 'حضري', fashion: 'موضة', travel: 'سفر', clear: 'مسح', noPhotos: 'لم يتم العثور على صور', loadingMore: 'تحميل المزيد', views: 'مشاهدات', likes: 'إعجابات', navHome: 'الرئيسية', navPhotos: 'الصور', navSearch: 'بحث', navSaved: 'المحفوظات', settings: 'الإعدادات', appearance: 'المظهر', darkMode: 'الوضع الداكن', language: 'اللغة', legal: 'قانوني', ago: 'منذ', today: 'اليوم' },
+      id: { loading: 'Memuat', heroTitle: 'Galeri Foto', heroSubtitle: 'TEMUKAN CERITA VISUAL', searchPlaceholder: 'Cari foto...', all: 'Semua', nature: 'Alam', portrait: 'Potret', architecture: 'Arsitektur', abstract: 'Abstrak', urban: 'Urban', fashion: 'Fashion', travel: 'Perjalanan', clear: 'Bersihkan', noPhotos: 'Tidak ada foto ditemukan', loadingMore: 'Memuat lebih banyak', views: 'penonton', likes: 'suka', navHome: 'Beranda', navPhotos: 'Foto', navSearch: 'Cari', navSaved: 'Disimpan', settings: 'Pengaturan', appearance: 'Tampilan', darkMode: 'Mode Gelap', language: 'Bahasa', legal: 'Hukum', ago: 'yang lalu', today: 'Hari ini' },
+      ta: { loading: 'ஏற்றுகிறது', heroTitle: 'புகைப்பட காட்சியகம்', heroSubtitle: 'காட்சி கதைகளைக் கண்டறியுங்கள்', searchPlaceholder: 'புகைப்படங்களைத் தேடு...', all: 'அனைத்தும்', nature: 'இயற்கை', portrait: 'உருவப்படம்', architecture: 'கட்டிடக்கலை', abstract: 'சுருக்கம்', urban: 'நகரம்', fashion: 'நடை', travel: 'பயணம்', clear: 'அழி', noPhotos: 'புகைப்படங்கள் எதுவும் கிடைக்கவில்லை', loadingMore: 'மேலும் ஏற்றுகிறது', views: 'பார்வைகள்', likes: 'விருப்பங்கள்', navHome: 'முகப்பு', navPhotos: 'புகைப்படங்கள்', navSearch: 'தேடு', navSaved: 'சேமித்தவை', settings: 'அமைப்புகள்', appearance: 'தோற்றம்', darkMode: 'இருள் பயன்முறை', language: 'மொழி', legal: 'சட்டபூர்வ', ago: 'முன்பு', today: 'இன்று' },
+      te: { loading: 'లోడ్ అవుతోంది', heroTitle: 'ఫోటో గ్యాలరీ', heroSubtitle: 'దృశ్య కథలను కనుగొనండి', searchPlaceholder: 'ఫోటోలను శోధించండి...', all: 'అన్నీ', nature: 'ప్రకృతి', portrait: 'చిత్రం', architecture: 'వాస్తుశిల్పం', abstract: 'నిరాకార', urban: 'నగర', fashion: 'ఫ్యాషన్', travel: 'ప్రయాణం', clear: 'స్పష్టం', noPhotos: 'ఫోటోలు కనుగొనబడలేదు', loadingMore: 'మరింత లోడ్ అవుతోంది', views: 'వీక్షణలు', likes: 'లైక్స్', navHome: 'హోమ్', navPhotos: 'ఫోటోలు', navSearch: 'శోధన', navSaved: 'సేవ్ చేసినవి', settings: 'సెట్టింగ్‌లు', appearance: 'రూపం', darkMode: 'డార్క్ మోడ్', language: 'భాష', legal: 'చట్టపరమైన', ago: 'క్రితం', today: 'ఈరోజు' }
+    };
+
+    let currentLang = localStorage.getItem('kaybo_language') || 'en';
+    function setLanguage(lang) {
+      currentLang = lang; localStorage.setItem('kaybo_language', lang);
+      document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active'); applyTranslations();
+    }
+    function applyTranslations() {
+      const t = translations[currentLang] || translations.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => { const key = el.getAttribute('data-i18n'); if (t[key]) el.textContent = t[key]; });
+      const sp = translations[currentLang] || translations.en;
+      document.getElementById('searchInput').placeholder = sp.searchPlaceholder;
+    }
+
+    // ============================================================
+    // DARK MODE
+    // ============================================================
+    let isDarkMode = localStorage.getItem('kaybo_darkmode') !== 'false';
+    function initDarkMode() {
+      if (!isDarkMode) { document.body.setAttribute('data-theme', 'light'); document.getElementById('darkModeToggle').classList.remove('active'); }
+      else { document.body.setAttribute('data-theme', 'dark'); document.getElementById('darkModeToggle').classList.add('active'); }
+    }
+    function toggleDarkMode() { isDarkMode = !isDarkMode; localStorage.setItem('kaybo_darkmode', isDarkMode); document.body.setAttribute('data-theme', isDarkMode ? 'dark' : 'light'); document.getElementById('darkModeToggle').classList.toggle('active', isDarkMode); }
+
+    // ============================================================
+    // NAVIGATION
+    // ============================================================
+    function toggleNavDrawer() { const d = document.getElementById('navDrawer'); const h = document.getElementById('hamburger'); d.classList.toggle('active'); h.classList.toggle('active'); }
+    function toggleSidebarDrawer() { document.getElementById('sidebarDrawer').classList.toggle('active'); }
+    function navigateTo(e, url) { e.preventDefault(); const t = document.getElementById('pageTransition'); t.classList.add('active'); setTimeout(() => { window.location.href = url; }, 400); }
+
+    // ============================================================
+    // HEADER SCROLL
+    // ============================================================
+    function initHeaderScroll() { const header = document.getElementById('mainHeader'); window.addEventListener('scroll', () => { if (window.scrollY > 50) header.classList.add('scrolled'); else header.classList.remove('scrolled'); }); }
+
+    // ============================================================
+    // CUSTOM CURSOR
+    // ============================================================
+    function initCustomCursor() { const cursor = document.getElementById('customCursor'); if (window.matchMedia('(pointer: coarse)').matches) return; document.addEventListener('mousemove', (e) => { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; }); document.querySelectorAll('a, button, .photo-card, .hamburger').forEach(el => { el.addEventListener('mouseenter', () => cursor.classList.add('hovering')); el.addEventListener('mouseleave', () => cursor.classList.remove('hovering')); }); }
+
+    // ============================================================
+    // TOAST
+    // ============================================================
+    function showToast(message, type) { const container = document.getElementById('toastContainer'); const toast = document.createElement('div'); toast.className = 'toast toast-' + type; toast.textContent = message; container.appendChild(toast); requestAnimationFrame(() => toast.classList.add('show')); setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3000); }
+
+    // ============================================================
+    // FORMAT NUMBER
+    // ============================================================
+    function formatNumber(num) { if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M'; if (num >= 1000) return (num / 1000).toFixed(1) + 'K'; return num.toString(); }
+
+    function timeAgo(timestamp) {
+      const t = translations[currentLang] || translations.en;
+      const diff = Date.now() - timestamp;
+      const days = Math.floor(diff / 86400000);
+      if (days > 365) return Math.floor(days / 365) + 'y ' + t.ago;
+      if (days > 30) return Math.floor(days / 30) + 'mo ' + t.ago;
+      if (days > 0) return days + 'd ' + t.ago;
+      const hours = Math.floor(diff / 3600000);
+      if (hours > 0) return hours + 'h ' + t.ago;
+      const mins = Math.floor(diff / 60000);
+      if (mins > 0) return mins + 'm ' + t.ago;
+      return t.today;
+    }
+
+    // ============================================================
+    // PHOTO DATA
+    // ============================================================
+    let lastPhotoKey = null;
+    let isLoadingMore = false;
+    let allPhotos = [];
+    let currentCategory = 'all';
+    let searchQuery = '';
+
+    function createPhotoCard(photo, photoId) {
+      const t = translations[currentLang] || translations.en;
+      const likePct = photo.likePercentage || Math.round(((photo.likes || 0) / ((photo.likes || 0) + (photo.dislikes || 0) || 1)) * 100);
+      return `
+        <div class="photo-card" onclick="goToPhoto('${photoId}')">
+          <div class="photo-thumb">
+            <div class="photo-lqip" style="background-image:url('${photo.thumbnail || photo.imageUrl}')"></div>
+            <img src="${photo.imageUrl}" alt="${photo.title}" loading="lazy" onload="this.classList.add('loaded');this.previousElementSibling.classList.add('hidden')">
+            <div class="photo-overlay">
+              <div class="photo-overlay-stats">
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> ${formatNumber(photo.views || 0)}</span>
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg> ${formatNumber(photo.likes || 0)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="photo-body">
+            <h3 class="photo-title">${photo.title}</h3>
+            <div class="photo-meta">
+              <span>${photo.category || 'General'}</span>
+              <span>${timeAgo(photo.uploadDate || Date.now())}</span>
+            </div>
+            <div class="like-bar"><div class="like-bar-fill" style="width:${likePct}%"></div></div>
+            <div class="like-percentage">${likePct}% ${t.likes}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function loadPhotos(reset) {
+      if (reset) { lastPhotoKey = null; allPhotos = []; document.getElementById('photoGrid').innerHTML = ''; }
+      if (isLoadingMore) return;
+      isLoadingMore = true;
+      document.getElementById('infiniteLoader').classList.add('visible');
+      document.getElementById('emptyState').style.display = 'none';
+
+      let query = db.ref('photos').orderByKey().limitToFirst(20);
+      if (lastPhotoKey) query = db.ref('photos').orderByKey().startAfter(lastPhotoKey).limitToFirst(20);
+
+      query.once('value', snap => {
+        const data = snap.val();
+        if (!data) { isLoadingMore = false; document.getElementById('infiniteLoader').classList.remove('visible'); if (allPhotos.length === 0) document.getElementById('emptyState').style.display = 'block'; return; }
+        const keys = Object.keys(data);
+        lastPhotoKey = keys[keys.length - 1];
+        const grid = document.getElementById('photoGrid');
+        keys.forEach(key => {
+          const photo = data[key]; photo._id = key; allPhotos.push(photo);
+          if (shouldShowPhoto(photo)) grid.innerHTML += createPhotoCard(photo, key);
+        });
+        isLoadingMore = false;
+        document.getElementById('infiniteLoader').classList.remove('visible');
+        if (grid.children.length === 0 && allPhotos.length > 0) document.getElementById('emptyState').style.display = 'block';
+      });
+    }
+
+    function shouldShowPhoto(photo) {
+      if (currentCategory !== 'all' && (photo.category || '').toLowerCase() !== currentCategory) return false;
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const title = (photo.title || '').toLowerCase();
+        const desc = (photo.description || '').toLowerCase();
+        if (!title.includes(q) && !desc.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function goToPhoto(photoId) { const t = document.getElementById('pageTransition'); t.classList.add('active'); setTimeout(() => { window.location.href = 'photodetails.html?id=' + photoId; }, 400); }
+
+    // ============================================================
+    // SEARCH
+    // ============================================================
+    let searchTimeout;
+    function handleSearch(query) {
+      searchQuery = query.trim();
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        filterAndRender();
+      }, 300);
+    }
+    function clearSearch() { document.getElementById('searchInput').value = ''; searchQuery = ''; filterAndRender(); }
+
+    // ============================================================
+    // CATEGORY FILTER
+    // ============================================================
+    function filterCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.category-chip').forEach(chip => chip.classList.remove('active'));
+      event.target.classList.add('active');
+      filterAndRender();
+    }
+
+    function filterAndRender() {
+      const grid = document.getElementById('photoGrid');
+      grid.innerHTML = '';
+      let count = 0;
+      allPhotos.forEach(photo => {
+        if (shouldShowPhoto(photo)) { grid.innerHTML += createPhotoCard(photo, photo._id); count++; }
+      });
+      document.getElementById('emptyState').style.display = count === 0 ? 'block' : 'none';
+    }
+
+    // ============================================================
+    // INFINITE SCROLL
+    // ============================================================
+    function initInfiniteScroll() {
+      window.addEventListener('scroll', () => { if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 1000) { loadPhotos(false); } });
+    }
+
+    // ============================================================
+    // INITIALIZATION
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initDarkMode(); initHeaderScroll(); initCustomCursor(); applyTranslations(); loadPhotos(true); initInfiniteScroll();
+      setTimeout(() => { document.getElementById('loaderOverlay').classList.add('hidden'); }, 1500);
+    });
+  </script>
+</body>
+</html>

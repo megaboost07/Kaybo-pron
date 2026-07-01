@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Your saved videos on KAYBO.">
+  <meta name="theme-color" content="#050505">
+  <title>Saved - KAYBO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --bg-primary: #050505; --bg-secondary: #141414; --bg-card: #1a1a1a; --text-primary: #fff; --text-secondary: #888; --text-muted: #555; --accent: #FF6B35; --accent-hover: #e55a2b; --border: #2a2a2a; --font-serif: 'Playfair Display', Georgia, serif; --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif; }
+    [data-theme="light"] { --bg-primary: #f5f5f5; --bg-secondary: #e8e8e8; --bg-card: #fff; --text-primary: #111; --text-secondary: #555; --text-muted: #999; --border: #d0d0d0; }
+    body { font-family: var(--font-sans); background: var(--bg-primary); color: var(--text-primary); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    a { text-decoration: none; color: inherit; } button { border: none; background: none; cursor: pointer; font-family: inherit; color: inherit; } img { max-width: 100%; display: block; }
+    ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: var(--bg-primary); } ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+    .loader-overlay { position: fixed; inset: 0; background: var(--bg-primary); z-index: 20000; display: flex; align-items: center; justify-content: center; flex-direction: column; transition: opacity 0.5s ease; }
+    .loader-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-spinner { width: 48px; height: 48px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast-container { position: fixed; top: 80px; right: 20px; z-index: 30000; display: flex; flex-direction: column; gap: 10px; }
+    .toast { padding: 14px 20px; border-radius: 2px; font-size: 13px; font-weight: 500; color: #fff; transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); min-width: 260px; }
+    .toast.show { transform: translateX(0); }
+    .toast-success { background: #4CAF50; } .toast-warning { background: #FF9800; color: #000; }
+
+    .main-header { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; transition: background 0.3s ease; }
+    .main-header.scrolled { background: rgba(5,5,5,0.85); backdrop-filter: blur(20px); }
+    .header-logo { font-family: var(--font-serif); font-size: 24px; font-weight: 700; color: var(--text-primary); letter-spacing: 3px; cursor: pointer; }
+    .header-logo span { color: var(--accent); }
+    .hamburger { width: 28px; height: 20px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; z-index: 10001; }
+    .hamburger span { display: block; height: 2px; background: var(--text-primary); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); }
+    .hamburger.active span:nth-child(2) { transform: rotate(-45deg) translate(0px, 0px); }
+
+    .nav-drawer { position: fixed; inset: 0; z-index: 9999; visibility: hidden; pointer-events: none; }
+    .nav-drawer.active { visibility: visible; pointer-events: all; }
+    .nav-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 100%; max-width: 500px; background: var(--bg-primary); border-left: 1px solid var(--border); transform: translateX(100%); transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; justify-content: center; padding: 60px 50px; }
+    .nav-drawer.active .nav-panel { transform: translateX(0); }
+    .nav-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); opacity: 0; transition: opacity 0.5s ease; }
+    .nav-drawer.active .nav-overlay { opacity: 1; }
+    .nav-link { font-family: var(--font-serif); font-size: 42px; font-weight: 400; color: var(--text-primary); padding: 12px 0; display: block; transition: color 0.3s ease; opacity: 0; transform: translateY(40px); }
+    .nav-link:hover { color: var(--text-secondary); }
+    .nav-drawer.active .nav-link { opacity: 1; transform: translateY(0); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .nav-drawer.active .nav-link:nth-child(1) { transition-delay: 0.15s; }
+    .nav-drawer.active .nav-link:nth-child(2) { transition-delay: 0.22s; }
+    .nav-drawer.active .nav-link:nth-child(3) { transition-delay: 0.29s; }
+    .nav-drawer.active .nav-link:nth-child(4) { transition-delay: 0.36s; }
+    .nav-drawer.active .nav-link:nth-child(5) { transition-delay: 0.43s; }
+    .nav-drawer.active .nav-link:nth-child(6) { transition-delay: 0.50s; }
+
+    .sidebar-drawer { position: fixed; inset: 0; z-index: 9998; visibility: hidden; pointer-events: none; }
+    .sidebar-drawer.active { visibility: visible; pointer-events: all; }
+    .sidebar-panel { position: absolute; left: 0; top: 0; bottom: 0; width: 320px; background: var(--bg-secondary); border-right: 1px solid var(--border); transform: translateX(-100%); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); padding: 80px 24px 24px; overflow-y: auto; }
+    .sidebar-drawer.active .sidebar-panel { transform: translateX(0); }
+    .sidebar-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); opacity: 0; transition: opacity 0.4s ease; }
+    .sidebar-drawer.active .sidebar-overlay { opacity: 1; }
+    .sidebar-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); margin-bottom: 16px; }
+    .sidebar-section { margin-bottom: 32px; }
+    .sidebar-option { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .toggle-switch { width: 44px; height: 24px; background: var(--border); border-radius: 12px; position: relative; transition: background 0.3s; }
+    .toggle-switch.active { background: var(--accent); }
+    .toggle-switch::after { content: ''; position: absolute; width: 20px; height: 20px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: transform 0.3s; }
+    .toggle-switch.active::after { transform: translateX(20px); }
+    .lang-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .lang-btn { padding: 10px; font-size: 12px; border: 1px solid var(--border); border-radius: 2px; text-align: center; transition: all 0.2s; color: var(--text-secondary); }
+    .lang-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .sidebar-link { display: block; padding: 10px 0; font-size: 13px; color: var(--text-secondary); }
+
+    .saved-hero { min-height: 30vh; display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 100px 24px 30px; }
+    .saved-hero-title { font-family: var(--font-serif); font-size: clamp(28px, 5vw, 48px); font-weight: 400; margin-bottom: 8px; }
+    .saved-hero-subtitle { font-size: 13px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 3px; }
+
+    .saved-section { padding: 0 24px 40px; max-width: 1400px; margin: 0 auto; }
+    .saved-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+    .saved-card { cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; border-radius: 12px; overflow: hidden; background: var(--bg-card); position: relative; }
+    .saved-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+    .saved-thumb { position: relative; width: 100%; aspect-ratio: 4/3; overflow: hidden; background: var(--bg-secondary); }
+    .saved-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .saved-card:hover .saved-thumb img { transform: scale(1.05); }
+    .saved-duration { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.85); color: #fff; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 2px; }
+    .remove-btn { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; background: rgba(0,0,0,0.7); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; opacity: 0; transition: opacity 0.2s; cursor: pointer; border: none; }
+    .saved-card:hover .remove-btn { opacity: 1; }
+    .remove-btn:hover { background: rgba(244,67,54,0.9); }
+    .saved-body { padding: 14px; }
+    .saved-title { font-size: 14px; font-weight: 600; line-height: 1.4; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text-primary); }
+    .saved-meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-secondary); }
+
+    .empty-state { text-align: center; padding: 80px 20px; }
+    .empty-state svg { width: 64px; height: 64px; margin: 0 auto 16px; color: var(--text-muted); }
+    .empty-state p { font-size: 14px; color: var(--text-secondary); margin-bottom: 12px; }
+    .browse-btn { display: inline-block; padding: 12px 28px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; border-radius: 2px; transition: background 0.3s; }
+    .browse-btn:hover { background: var(--accent-hover); }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000; background: rgba(5,5,5,0.95); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: none; }
+    .bottom-nav-inner { display: flex; justify-content: space-around; align-items: center; padding: 8px 0; }
+    .bottom-nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 16px; color: var(--text-muted); font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+    .bottom-nav-item.active { color: var(--accent); }
+    .bottom-nav-item svg { width: 22px; height: 22px; }
+    @media (max-width: 768px) { .bottom-nav { display: block; } .saved-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; } }
+
+    .page-transition { position: fixed; inset: 0; background: var(--bg-primary); z-index: 50000; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+    .page-transition.active { opacity: 1; pointer-events: all; }
+  </style>
+</head>
+<body data-theme="dark">
+  <div class="page-transition" id="pageTransition"></div>
+  <div class="loader-overlay" id="loaderOverlay">
+    <div class="loader-spinner"></div>
+  </div>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <header class="main-header" id="mainHeader">
+    <a href="index.html" class="header-logo" onclick="navigateTo(event, 'index.html')">K<span>A</span>YBO</a>
+    <div class="hamburger" id="hamburger" onclick="toggleNavDrawer()"><span></span><span></span></div>
+  </header>
+
+  <div class="nav-drawer" id="navDrawer">
+    <div class="nav-overlay" onclick="toggleNavDrawer()"></div>
+    <div class="nav-panel">
+      <a href="index.html" class="nav-link" onclick="navigateTo(event, 'index.html')">Home</a>
+      <a href="photo.html" class="nav-link" onclick="navigateTo(event, 'photo.html')">Photos</a>
+      <a href="search.html" class="nav-link" onclick="navigateTo(event, 'search.html')">Search</a>
+      <a href="save.html" class="nav-link" onclick="navigateTo(event, 'save.html')">Saved</a>
+      <a href="about.html" class="nav-link" onclick="navigateTo(event, 'about.html')">About</a>
+      <a href="#" class="nav-link" onclick="toggleSidebarDrawer(); toggleNavDrawer(); return false;">Settings</a>
+    </div>
+  </div>
+
+  <div class="sidebar-drawer" id="sidebarDrawer">
+    <div class="sidebar-overlay" onclick="toggleSidebarDrawer()"></div>
+    <div class="sidebar-panel">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Appearance</div>
+        <div class="sidebar-option" onclick="toggleDarkMode()">
+          <span class="sidebar-option-label">Dark Mode</span>
+          <div class="toggle-switch active" id="darkModeToggle"></div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Language</div>
+        <div class="lang-grid">
+          <button class="lang-btn active" onclick="setLanguage('en')">English</button>
+          <button class="lang-btn" onclick="setLanguage('hi')">Hindi</button>
+          <button class="lang-btn" onclick="setLanguage('bn')">Bangla</button>
+          <button class="lang-btn" onclick="setLanguage('es')">Spanish</button>
+          <button class="lang-btn" onclick="setLanguage('pt')">Portuguese</button>
+          <button class="lang-btn" onclick="setLanguage('ja')">Japanese</button>
+          <button class="lang-btn" onclick="setLanguage('ru')">Russian</button>
+          <button class="lang-btn" onclick="setLanguage('de')">German</button>
+          <button class="lang-btn" onclick="setLanguage('fr')">French</button>
+          <button class="lang-btn" onclick="setLanguage('ar')">Arabic</button>
+          <button class="lang-btn" onclick="setLanguage('id')">Indonesian</button>
+          <button class="lang-btn" onclick="setLanguage('ta')">Tamil</button>
+          <button class="lang-btn" onclick="setLanguage('te')">Telugu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="saved-hero">
+    <h1 class="saved-hero-title">Saved Videos</h1>
+    <p class="saved-hero-subtitle">YOUR COLLECTION</p>
+  </section>
+
+  <section class="saved-section">
+    <div class="saved-grid" id="savedGrid"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+      <p>No saved videos yet</p>
+      <a href="index.html" class="browse-btn" onclick="navigateTo(event, 'index.html')">Browse Videos</a>
+    </div>
+  </section>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <a href="index.html" class="bottom-nav-item" onclick="navigateTo(event, 'index.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></a>
+      <a href="photo.html" class="bottom-nav-item" onclick="navigateTo(event, 'photo.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Photos</span></a>
+      <a href="search.html" class="bottom-nav-item" onclick="navigateTo(event, 'search.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Search</span></a>
+      <a href="save.html" class="bottom-nav-item active" onclick="navigateTo(event, 'save.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg><span>Saved</span></a>
+    </div>
+  </nav>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBQnUabSu6WGbq1te-hBEAYPZdOO93_Mfk",
+      authDomain: "mega-store-2025.firebaseapp.com",
+      databaseURL: "https://mega-store-2025-default-rtdb.firebaseio.com",
+      projectId: "mega-store-2025",
+      storageBucket: "mega-store-2025.firebasestorage.app",
+      messagingSenderId: "190838364165",
+      appId: "1:190838364165:web:43a969b7b852777061e46c",
+      measurementId: "G-CZR2N1HF9K"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let isDarkMode = localStorage.getItem('kaybo_darkmode') !== 'false';
+    function initDarkMode() { if (!isDarkMode) { document.body.setAttribute('data-theme', 'light'); document.getElementById('darkModeToggle').classList.remove('active'); } }
+    function toggleDarkMode() { isDarkMode = !isDarkMode; localStorage.setItem('kaybo_darkmode', isDarkMode); document.body.setAttribute('data-theme', isDarkMode ? 'dark' : 'light'); document.getElementById('darkModeToggle').classList.toggle('active', isDarkMode); }
+    function toggleNavDrawer() { const d = document.getElementById('navDrawer'); const h = document.getElementById('hamburger'); d.classList.toggle('active'); h.classList.toggle('active'); }
+    function toggleSidebarDrawer() { document.getElementById('sidebarDrawer').classList.toggle('active'); }
+    function navigateTo(e, url) { e.preventDefault(); const t = document.getElementById('pageTransition'); t.classList.add('active'); setTimeout(() => { window.location.href = url; }, 400); }
+    function showToast(message, type) { const container = document.getElementById('toastContainer'); const toast = document.createElement('div'); toast.className = 'toast toast-' + type; toast.textContent = message; container.appendChild(toast); requestAnimationFrame(() => toast.classList.add('show')); setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3000); }
+    function formatNumber(num) { if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M'; if (num >= 1000) return (num / 1000).toFixed(1) + 'K'; return num.toString(); }
+
+    function loadSavedVideos() {
+      const savedIds = JSON.parse(localStorage.getItem('kaybo_saved') || '[]');
+      if (savedIds.length === 0) { document.getElementById('savedGrid').innerHTML = ''; document.getElementById('emptyState').style.display = 'block'; document.getElementById('loaderOverlay').classList.add('hidden'); return; }
+      document.getElementById('emptyState').style.display = 'none';
+      let loaded = 0;
+      const grid = document.getElementById('savedGrid');
+      grid.innerHTML = '';
+      savedIds.forEach(id => {
+        db.ref('videos/' + id).once('value', snap => {
+          loaded++;
+          const video = snap.val();
+          if (video) {
+            grid.innerHTML += '<div class="saved-card" onclick="goToVideo(\'' + id + '\')">' +
+              '<div class="saved-thumb"><img src="' + video.thumbnail + '" alt="" loading="lazy"><span class="saved-duration">' + (video.duration || '0:00') + '</span><button class="remove-btn" onclick="event.stopPropagation();removeSaved(\'' + id + '\')" title="Remove"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>' +
+              '<div class="saved-body"><h3 class="saved-title">' + video.title + '</h3><div class="saved-meta"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> ' + formatNumber(video.views || 0) + '</span></div></div></div>';
+          }
+          if (loaded >= savedIds.length) document.getElementById('loaderOverlay').classList.add('hidden');
+        });
+      });
+    }
+
+    function removeSaved(videoId) {
+      let saved = JSON.parse(localStorage.getItem('kaybo_saved') || '[]');
+      saved = saved.filter(id => id !== videoId);
+      localStorage.setItem('kaybo_saved', JSON.stringify(saved));
+      showToast('Removed from saved', 'warning');
+      loadSavedVideos();
+    }
+    function goToVideo(id) { const t = document.getElementById('pageTransition'); t.classList.add('active'); setTimeout(() => { window.location.href = 'videodets.html?id=' + id; }, 400); }
+
+    function initHeaderScroll() { const header = document.getElementById('mainHeader'); window.addEventListener('scroll', () => { if (window.scrollY > 50) header.classList.add('scrolled'); else header.classList.remove('scrolled'); }); }
+
+    document.addEventListener('DOMContentLoaded', () => { initDarkMode(); initHeaderScroll(); loadSavedVideos(); });
+  </script>
+</body>
+</html>

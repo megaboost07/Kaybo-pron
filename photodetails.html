@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="View photo on KAYBO - Premium streaming platform.">
+  <meta name="author" content="KAYBO">
+  <meta name="theme-color" content="#050505">
+  <title>Photo - KAYBO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --bg-primary: #050505; --bg-secondary: #141414; --bg-card: #1a1a1a; --text-primary: #ffffff; --text-secondary: #888888; --text-muted: #555555; --accent: #FF6B35; --accent-hover: #e55a2b; --border: #2a2a2a; --success: #4CAF50; --error: #f44336; --warning: #FF9800; --font-serif: 'Playfair Display', Georgia, serif; --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif; }
+    [data-theme="light"] { --bg-primary: #f5f5f5; --bg-secondary: #e8e8e8; --bg-card: #ffffff; --text-primary: #111111; --text-secondary: #555555; --text-muted: #999999; --border: #d0d0d0; }
+    body { font-family: var(--font-sans); background: var(--bg-primary); color: var(--text-primary); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    a { text-decoration: none; color: inherit; } button { border: none; background: none; cursor: pointer; font-family: inherit; color: inherit; } img { max-width: 100%; display: block; }
+    ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: var(--bg-primary); } ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+    .custom-cursor { position: fixed; width: 8px; height: 8px; background: #fff; border-radius: 50%; pointer-events: none; z-index: 99999; transition: width 0.3s, height: 0.3s, background 0.3s; transform: translate(-50%, -50%); mix-blend-mode: difference; }
+    .custom-cursor.hovering { width: 40px; height: 40px; background: rgba(255,255,255,0.3); border: 2px solid #fff; }
+    @media (max-width: 768px) { .custom-cursor { display: none; } }
+
+    .loader-overlay { position: fixed; inset: 0; background: var(--bg-primary); z-index: 20000; display: flex; align-items: center; justify-content: center; flex-direction: column; transition: opacity 0.5s ease, visibility 0.5s ease; }
+    .loader-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-spinner { width: 48px; height: 48px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-text { margin-top: 16px; font-size: 12px; color: var(--text-secondary); letter-spacing: 2px; text-transform: uppercase; }
+
+    .toast-container { position: fixed; top: 80px; right: 20px; z-index: 30000; display: flex; flex-direction: column; gap: 10px; }
+    .toast { padding: 14px 20px; border-radius: 2px; font-size: 13px; font-weight: 500; color: #fff; transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); min-width: 260px; max-width: 360px; word-break: break-word; }
+    .toast.show { transform: translateX(0); }
+    .toast-success { background: var(--success); } .toast-error { background: var(--error); } .toast-warning { background: var(--warning); color: #000; }
+
+    .main-header { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; transition: background 0.3s ease, backdrop-filter 0.3s ease; }
+    .main-header.scrolled { background: rgba(5,5,5,0.85); backdrop-filter: blur(20px); }
+    [data-theme="light"] .main-header.scrolled { background: rgba(245,245,245,0.9); }
+    .header-logo { font-family: var(--font-serif); font-size: 24px; font-weight: 700; color: var(--text-primary); letter-spacing: 3px; cursor: pointer; }
+    .header-logo span { color: var(--accent); }
+    .header-back { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer; transition: color 0.2s; text-transform: uppercase; letter-spacing: 1px; }
+    .header-back:hover { color: var(--text-primary); } .header-back svg { width: 18px; height: 18px; }
+    .hamburger { width: 28px; height: 20px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; z-index: 10001; }
+    .hamburger span { display: block; height: 2px; background: var(--text-primary); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); }
+    .hamburger.active span:nth-child(2) { transform: rotate(-45deg) translate(0px, 0px); }
+
+    .nav-drawer { position: fixed; inset: 0; z-index: 9999; visibility: hidden; pointer-events: none; }
+    .nav-drawer.active { visibility: visible; pointer-events: all; }
+    .nav-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 100%; max-width: 500px; background: var(--bg-primary); border-left: 1px solid var(--border); transform: translateX(100%); transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; justify-content: center; padding: 60px 50px; }
+    .nav-drawer.active .nav-panel { transform: translateX(0); }
+    .nav-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); opacity: 0; transition: opacity 0.5s ease; }
+    .nav-drawer.active .nav-overlay { opacity: 1; }
+    .nav-link { font-family: var(--font-serif); font-size: 42px; font-weight: 400; color: var(--text-primary); padding: 12px 0; display: block; transition: color 0.3s ease, transform 0.3s ease; opacity: 0; transform: translateY(40px); }
+    .nav-link:hover { color: var(--text-secondary); transform: translateX(10px); }
+    .nav-drawer.active .nav-link { opacity: 1; transform: translateY(0); transition: opacity 0.6s ease, transform 0.6s ease, color 0.3s ease; }
+    .nav-drawer.active .nav-link:nth-child(1) { transition-delay: 0.15s; }
+    .nav-drawer.active .nav-link:nth-child(2) { transition-delay: 0.22s; }
+    .nav-drawer.active .nav-link:nth-child(3) { transition-delay: 0.29s; }
+    .nav-drawer.active .nav-link:nth-child(4) { transition-delay: 0.36s; }
+    .nav-drawer.active .nav-link:nth-child(5) { transition-delay: 0.43s; }
+    .nav-drawer.active .nav-link:nth-child(6) { transition-delay: 0.50s; }
+    .nav-footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    .sidebar-drawer { position: fixed; inset: 0; z-index: 9998; visibility: hidden; pointer-events: none; }
+    .sidebar-drawer.active { visibility: visible; pointer-events: all; }
+    .sidebar-panel { position: absolute; left: 0; top: 0; bottom: 0; width: 320px; background: var(--bg-secondary); border-right: 1px solid var(--border); transform: translateX(-100%); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); padding: 80px 24px 24px; overflow-y: auto; }
+    .sidebar-drawer.active .sidebar-panel { transform: translateX(0); }
+    .sidebar-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); opacity: 0; transition: opacity 0.4s ease; }
+    .sidebar-drawer.active .sidebar-overlay { opacity: 1; }
+    .sidebar-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); margin-bottom: 16px; }
+    .sidebar-section { margin-bottom: 32px; }
+    .sidebar-option { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .toggle-switch { width: 44px; height: 24px; background: var(--border); border-radius: 12px; position: relative; transition: background 0.3s; }
+    .toggle-switch.active { background: var(--accent); }
+    .toggle-switch::after { content: ''; position: absolute; width: 20px; height: 20px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: transform 0.3s; }
+    .toggle-switch.active::after { transform: translateX(20px); }
+    .lang-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .lang-btn { padding: 10px; font-size: 12px; border: 1px solid var(--border); border-radius: 2px; text-align: center; transition: all 0.2s; color: var(--text-secondary); }
+    .lang-btn:hover { border-color: var(--text-primary); color: var(--text-primary); }
+    .lang-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .sidebar-link { display: block; padding: 10px 0; font-size: 13px; color: var(--text-secondary); }
+    .sidebar-link:hover { color: var(--text-primary); }
+
+    /* ============================================================
+       PHOTO VIEWER
+       ============================================================ */
+    .photo-viewer-section { padding-top: 56px; background: #000; }
+    .photo-viewer-container { position: relative; width: 100%; max-width: 1400px; margin: 0 auto; aspect-ratio: 16/9; max-height: 80vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .photo-viewer-img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.4s ease; }
+    .photo-viewer-container:hover .photo-viewer-img { transform: scale(1.02); }
+    .photo-zoom-controls { position: absolute; bottom: 20px; right: 20px; display: flex; gap: 8px; z-index: 10; }
+    .zoom-btn { width: 40px; height: 40px; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; cursor: pointer; transition: background 0.2s; }
+    .zoom-btn:hover { background: rgba(0,0,0,0.8); }
+    @media (max-width: 768px) { .photo-viewer-container { max-height: 50vh; } }
+
+    /* ============================================================
+       METADATA SECTION
+       ============================================================ */
+    .photo-metadata { padding: 30px 24px; max-width: 1400px; margin: 0 auto; }
+    .photo-metadata-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; }
+    @media (max-width: 768px) { .photo-metadata-grid { grid-template-columns: 1fr; gap: 24px; } }
+
+    .photo-title { font-family: var(--font-serif); font-size: clamp(24px, 4vw, 36px); font-weight: 400; line-height: 1.2; margin-bottom: 12px; }
+    .photo-meta-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
+    .photo-description { font-size: 14px; line-height: 1.7; color: var(--text-secondary); }
+
+    .action-buttons { display: flex; flex-direction: column; gap: 12px; }
+    .action-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .action-btn { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border: 1px solid var(--border); border-radius: 2px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--text-primary); transition: all 0.3s ease; flex: 1; justify-content: center; }
+    .action-btn:hover { border-color: var(--text-primary); background: rgba(255,255,255,0.05); }
+    .action-btn svg { width: 16px; height: 16px; }
+    .action-btn.liked { border-color: var(--success); color: var(--success); }
+
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+    .stat-item { text-align: center; padding: 16px; background: var(--bg-card); border-radius: 2px; border: 1px solid var(--border); }
+    .stat-value { font-family: var(--font-serif); font-size: 24px; font-weight: 400; }
+    .stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); margin-top: 4px; }
+
+    .like-bar { width: 100%; height: 6px; background: var(--border); margin-top: 20px; border-radius: 3px; overflow: hidden; }
+    .like-bar-fill { height: 100%; background: linear-gradient(90deg, var(--success), var(--accent)); border-radius: 3px; transition: width 0.6s ease; }
+    .like-percentage-display { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
+
+    /* ============================================================
+       RELATED PHOTOS
+       ============================================================ */
+    .related-section { padding: 40px 24px; max-width: 1400px; margin: 0 auto; }
+    .related-title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 24px; }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+    .related-card { cursor: pointer; transition: transform 0.3s ease; border-radius: 8px; overflow: hidden; background: var(--bg-card); }
+    .related-card:hover { transform: translateY(-3px); }
+    .related-thumb { position: relative; aspect-ratio: 4/3; overflow: hidden; }
+    .related-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+    .related-card:hover .related-thumb img { transform: scale(1.05); }
+    .related-body { padding: 10px; }
+    .related-card-title { font-size: 12px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 4px; }
+    .related-card-meta { font-size: 11px; color: var(--text-secondary); }
+
+    /* ============================================================
+       MODALS
+       ============================================================ */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 20001; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 2px; padding: 32px; max-width: 480px; width: 100%; }
+    .modal-title { font-family: var(--font-serif); font-size: 24px; margin-bottom: 8px; }
+    .modal-subtitle { font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; }
+    .modal-select { width: 100%; padding: 12px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary); font-size: 14px; margin-bottom: 16px; border-radius: 2px; }
+    .modal-textarea { width: 100%; padding: 12px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary); font-size: 14px; min-height: 80px; resize: vertical; margin-bottom: 20px; border-radius: 2px; }
+    .modal-actions { display: flex; gap: 12px; justify-content: flex-end; }
+    .modal-btn { padding: 10px 24px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; border-radius: 2px; transition: all 0.3s; }
+    .modal-btn-cancel { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); }
+    .modal-btn-submit { background: var(--accent); color: #fff; border: none; }
+    .share-options { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .share-option { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 2px; font-size: 13px; cursor: pointer; }
+    .share-url-box { display: flex; gap: 8px; }
+    .share-url-input { flex: 1; padding: 10px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary); font-size: 13px; }
+    .share-url-copy { padding: 10px 20px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ============================================================
+       BOTTOM NAV
+       ============================================================ */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000; background: rgba(5,5,5,0.95); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: none; }
+    .bottom-nav-inner { display: flex; justify-content: space-around; align-items: center; padding: 8px 0; }
+    .bottom-nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 16px; color: var(--text-muted); font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+    .bottom-nav-item.active { color: var(--accent); }
+    .bottom-nav-item svg { width: 22px; height: 22px; }
+    @media (max-width: 768px) { .bottom-nav { display: block; } }
+
+    .page-transition { position: fixed; inset: 0; background: var(--bg-primary); z-index: 50000; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+    .page-transition.active { opacity: 1; pointer-events: all; }
+  </style>
+</head>
+<body data-theme="dark">
+  <div class="custom-cursor" id="customCursor"></div>
+  <div class="page-transition" id="pageTransition"></div>
+
+  <div class="loader-overlay" id="loaderOverlay">
+    <div class="loader-spinner"></div>
+    <div class="loader-text">Loading</div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <header class="main-header" id="mainHeader">
+    <div class="header-back" onclick="goBack()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Back</span>
+    </div>
+    <a href="index.html" class="header-logo" onclick="navigateTo(event, 'index.html')">K<span>A</span>YBO</a>
+    <div class="hamburger" id="hamburger" onclick="toggleNavDrawer()"><span></span><span></span></div>
+  </header>
+
+  <div class="nav-drawer" id="navDrawer">
+    <div class="nav-overlay" onclick="toggleNavDrawer()"></div>
+    <div class="nav-panel">
+      <a href="index.html" class="nav-link" onclick="navigateTo(event, 'index.html')">Home</a>
+      <a href="photo.html" class="nav-link" onclick="navigateTo(event, 'photo.html')">Photos</a>
+      <a href="search.html" class="nav-link" onclick="navigateTo(event, 'search.html')">Search</a>
+      <a href="save.html" class="nav-link" onclick="navigateTo(event, 'save.html')">Saved</a>
+      <a href="about.html" class="nav-link" onclick="navigateTo(event, 'about.html')">About</a>
+      <a href="#" class="nav-link" onclick="toggleSidebarDrawer(); toggleNavDrawer(); return false;">Settings</a>
+      <div class="nav-footer"> KAYBO 2026</div>
+    </div>
+  </div>
+
+  <div class="sidebar-drawer" id="sidebarDrawer">
+    <div class="sidebar-overlay" onclick="toggleSidebarDrawer()"></div>
+    <div class="sidebar-panel">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Appearance</div>
+        <div class="sidebar-option" onclick="toggleDarkMode()">
+          <span class="sidebar-option-label">Dark Mode</span>
+          <div class="toggle-switch active" id="darkModeToggle"></div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Language</div>
+        <div class="lang-grid">
+          <button class="lang-btn active" onclick="setLanguage('en')">English</button>
+          <button class="lang-btn" onclick="setLanguage('hi')">Hindi</button>
+          <button class="lang-btn" onclick="setLanguage('bn')">Bangla</button>
+          <button class="lang-btn" onclick="setLanguage('es')">Spanish</button>
+          <button class="lang-btn" onclick="setLanguage('pt')">Portuguese</button>
+          <button class="lang-btn" onclick="setLanguage('ja')">Japanese</button>
+          <button class="lang-btn" onclick="setLanguage('ru')">Russian</button>
+          <button class="lang-btn" onclick="setLanguage('de')">German</button>
+          <button class="lang-btn" onclick="setLanguage('fr')">French</button>
+          <button class="lang-btn" onclick="setLanguage('ar')">Arabic</button>
+          <button class="lang-btn" onclick="setLanguage('id')">Indonesian</button>
+          <button class="lang-btn" onclick="setLanguage('ta')">Tamil</button>
+          <button class="lang-btn" onclick="setLanguage('te')">Telugu</button>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Legal</div>
+        <a href="privacypolicy.html" class="sidebar-link" onclick="navigateTo(event, 'privacypolicy.html')">Privacy Policy</a>
+        <a href="termsconditions.html" class="sidebar-link" onclick="navigateTo(event, 'termsconditions.html')">Terms</a>
+        <a href="disclaimer.html" class="sidebar-link" onclick="navigateTo(event, 'disclaimer.html')">Disclaimer</a>
+        <a href="18+Policy.html" class="sidebar-link" onclick="navigateTo(event, '18+Policy.html')">18+ Policy</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PHOTO VIEWER ==================== -->
+  <section class="photo-viewer-section">
+    <div class="photo-viewer-container" id="photoViewerContainer">
+      <img class="photo-viewer-img" id="photoViewerImg" src="" alt="Photo">
+      <div class="photo-zoom-controls">
+        <button class="zoom-btn" onclick="zoomIn()">+</button>
+        <button class="zoom-btn" onclick="zoomOut()">-</button>
+        <button class="zoom-btn" onclick="resetZoom()">&#8634;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== METADATA ==================== -->
+  <section class="photo-metadata">
+    <div class="photo-metadata-grid">
+      <div>
+        <h1 class="photo-title" id="photoTitle">Loading...</h1>
+        <div class="photo-meta-row" id="photoMeta">
+          <span id="metaViews"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> 0 views</span>
+          <span id="metaDate">Today</span>
+          <span id="metaCategory">General</span>
+        </div>
+        <p class="photo-description" id="photoDescription"></p>
+        <div class="like-bar"><div class="like-bar-fill" id="likeBarFill" style="width:0%"></div></div>
+        <div class="like-percentage-display">
+          <span id="likeLabel">0% likes</span>
+          <span id="likeCountDisplay">0 likes / 0 dislikes</span>
+        </div>
+      </div>
+      <div>
+        <div class="action-buttons">
+          <div class="action-row">
+            <button class="action-btn" id="likeBtn" onclick="handleLike()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
+              <span id="likeBtnText">Like</span>
+            </button>
+          </div>
+          <div class="action-row">
+            <button class="action-btn" onclick="openShareModal()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              Share
+            </button>
+            <button class="action-btn" onclick="openReportModal()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+              Report
+            </button>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-item"><div class="stat-value" id="statViews">0</div><div class="stat-label">Views</div></div>
+          <div class="stat-item"><div class="stat-value" id="statLikes">0</div><div class="stat-label">Likes</div></div>
+          <div class="stat-item"><div class="stat-value" id="statLikePct">0%</div><div class="stat-label">Rating</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== RELATED PHOTOS ==================== -->
+  <section class="related-section">
+    <h2 class="related-title">More Photos</h2>
+    <div class="related-grid" id="relatedGrid"></div>
+  </section>
+
+  <!-- ==================== REPORT MODAL ==================== -->
+  <div class="modal-overlay" id="reportModal">
+    <div class="modal-box">
+      <h3 class="modal-title">Report Photo</h3>
+      <p class="modal-subtitle">Help us keep the community safe.</p>
+      <select class="modal-select" id="reportReason">
+        <option value="">Select a reason</option>
+        <option value="spam">Spam or misleading</option>
+        <option value="inappropriate">Inappropriate content</option>
+        <option value="copyright">Copyright violation</option>
+        <option value="violence">Violence or harmful content</option>
+        <option value="hate">Hate speech</option>
+        <option value="other">Other</option>
+      </select>
+      <textarea class="modal-textarea" id="reportDetails" placeholder="Additional details (optional)"></textarea>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-cancel" onclick="closeReportModal()">Cancel</button>
+        <button class="modal-btn modal-btn-submit" onclick="submitReport()">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SHARE MODAL ==================== -->
+  <div class="modal-overlay" id="shareModal">
+    <div class="modal-box">
+      <h3 class="modal-title">Share Photo</h3>
+      <p class="modal-subtitle">Share this photo with friends.</p>
+      <div class="share-options">
+        <button class="share-option" onclick="shareNative()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Share
+        </button>
+        <button class="share-option" onclick="shareToTwitter()">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          X
+        </button>
+        <button class="share-option" onclick="shareToFacebook()">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          Facebook
+        </button>
+      </div>
+      <div class="share-url-box">
+        <input type="text" class="share-url-input" id="shareUrlInput" readonly>
+        <button class="share-url-copy" onclick="copyShareUrl()">Copy</button>
+      </div>
+      <div class="modal-actions" style="margin-top:16px;">
+        <button class="modal-btn modal-btn-cancel" onclick="closeShareModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <a href="index.html" class="bottom-nav-item" onclick="navigateTo(event, 'index.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </a>
+      <a href="photo.html" class="bottom-nav-item active" onclick="navigateTo(event, 'photo.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>Photos</span>
+      </a>
+      <a href="search.html" class="bottom-nav-item" onclick="navigateTo(event, 'search.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <span>Search</span>
+      </a>
+      <a href="save.html" class="bottom-nav-item" onclick="navigateTo(event, 'save.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+        <span>Saved</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBQnUabSu6WGbq1te-hBEAYPZdOO93_Mfk",
+      authDomain: "mega-store-2025.firebaseapp.com",
+      databaseURL: "https://mega-store-2025-default-rtdb.firebaseio.com",
+      projectId: "mega-store-2025",
+      storageBucket: "mega-store-2025.firebasestorage.app",
+      messagingSenderId: "190838364165",
+      appId: "1:190838364165:web:43a969b7b852777061e46c",
+      measurementId: "G-CZR2N1HF9K"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    function getDeviceId() {
+      let deviceId = localStorage.getItem('kaybo_device_id');
+      if (!deviceId) { const raw = navigator.userAgent + '|' + screen.width + 'x' + screen.height + '|' + navigator.language + '|' + Date.now(); let hash = 0; for (let i = 0; i < raw.length; i++) { const char = raw.charCodeAt(i); hash = ((hash << 5) - hash) + char; hash |= 0; } deviceId = 'd_' + Math.abs(hash).toString(36) + '_' + Math.random().toString(36).substr(2, 6); localStorage.setItem('kaybo_device_id', deviceId); }
+      return deviceId;
+    }
+    const deviceId = getDeviceId();
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const photoId = urlParams.get('id');
+    let currentPhoto = null;
+    let photoLiked = false;
+    let currentZoom = 1;
+
+    let isDarkMode = localStorage.getItem('kaybo_darkmode') !== 'false';
+    function initDarkMode() { if (!isDarkMode) { document.body.setAttribute('data-theme', 'light'); document.getElementById('darkModeToggle').classList.remove('active'); } }
+    function toggleDarkMode() { isDarkMode = !isDarkMode; localStorage.setItem('kaybo_darkmode', isDarkMode); document.body.setAttribute('data-theme', isDarkMode ? 'dark' : 'light'); document.getElementById('darkModeToggle').classList.toggle('active', isDarkMode); }
+
+    function toggleNavDrawer() { const d = document.getElementById('navDrawer'); const h = document.getElementById('hamburger'); d.classList.toggle('active'); h.classList.toggle('active'); }
+    function toggleSidebarDrawer() { document.getElementById('sidebarDrawer').classList.toggle('active'); }
+    function navigateTo(e, url) { e.preventDefault(); const t = document.getElementById('pageTransition'); t.classList.add('active'); setTimeout(() => { window.location.href = url; }, 400); }
+    function goBack() { window.history.back(); }
+
+    function initHeaderScroll() { const header = document.getElementById('mainHeader'); window.addEventListener('scroll', () => { if (window.scrollY > 50) header.classList.add('scrolled'); else header.classList.remove('scrolled'); }); }
+    function initCustomCursor() { const cursor = document.getElementById('customCursor'); if (window.matchMedia('(pointer: coarse)').matches) return; document.addEventListener('mousemove', (e) => { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; }); document.querySelectorAll('a, button, .related-card, .hamburger').forEach(el => { el.addEventListener('mouseenter', () => cursor.classList.add('hovering')); el.addEventListener('mouseleave', () => cursor.classList.remove('hovering')); }); }
+    function showToast(message, type) { const container = document.getElementById('toastContainer'); const toast = document.createElement('div'); toast.className = 'toast toast-' + type; toast.textContent = message; container.appendChild(toast); requestAnimationFrame(() => toast.classList.add('show')); setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3000); }
+    function formatNumber(num) { if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M'; if (num >= 1000) return (num / 1000).toFixed(1) + 'K'; return num.toString(); }
+    function formatDate(ts) { const d = new Date(ts); return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); }
+
+    function loadPhotoData() {
+      if (!photoId) { showToast('Photo not found', 'error'); return; }
+      db.ref('photos/' + photoId).once('value', snap => {
+        const photo = snap.val();
+        if (!photo) { showToast('Photo not found', 'error'); return; }
+        currentPhoto = photo;
+        document.title = photo.title + ' - KAYBO';
+        document.querySelector('meta[name="description"]').content = (photo.description || 'View ' + photo.title + ' on KAYBO').substring(0, 160);
+        document.getElementById('photoViewerImg').src = photo.imageUrl;
+        document.getElementById('photoTitle').textContent = photo.title;
+        document.getElementById('metaViews').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> ' + formatNumber(photo.views || 0) + ' views';
+        document.getElementById('metaDate').textContent = formatDate(photo.uploadDate || Date.now());
+        document.getElementById('metaCategory').textContent = photo.category || 'General';
+        document.getElementById('photoDescription').textContent = photo.description || '';
+        const likes = photo.likes || 0; const dislikes = photo.dislikes || 0;
+        const likePct = photo.likePercentage || Math.round((likes / (likes + dislikes || 1)) * 100);
+        document.getElementById('likeBarFill').style.width = likePct + '%';
+        document.getElementById('likeLabel').textContent = likePct + '% likes';
+        document.getElementById('likeCountDisplay').textContent = formatNumber(likes) + ' likes / ' + formatNumber(dislikes) + ' dislikes';
+        document.getElementById('statViews').textContent = formatNumber(photo.views || 0);
+        document.getElementById('statLikes').textContent = formatNumber(likes);
+        document.getElementById('statLikePct').textContent = likePct + '%';
+        document.getElementById('loaderOverlay').classList.add('hidden');
+        db.ref('deviceLikes/' + deviceId + '/photos/' + photoId).once('value', s => { if (s.val() === true) { photoLiked = true; document.getElementById('likeBtn').classList.add('liked'); document.getElementById('likeBtnText').textContent = 'Liked'; } });
+        recordView(); loadRelatedPhotos();
+      });
+    }
+
+    function recordView() {
+      db.ref('deviceViews/' + deviceId + '/photos/' + photoId).once('value', snap => {
+        if (!snap.exists()) { db.ref('photos/' + photoId + '/views').transaction(v => (v || 0) + 1); db.ref('deviceViews/' + deviceId + '/photos/' + photoId).set(Date.now()); }
+      });
+    }
+
+    function handleLike() {
+      const btn = document.getElementById('likeBtn');
+      const text = document.getElementById('likeBtnText');
+      if (photoLiked) {
+        db.ref('photos/' + photoId + '/likes').transaction(v => Math.max(0, (v || 0) - 1));
+        db.ref('deviceLikes/' + deviceId + '/photos/' + photoId).remove();
+        btn.classList.remove('liked'); text.textContent = 'Like'; photoLiked = false;
+      } else {
+        db.ref('photos/' + photoId + '/likes').transaction(v => (v || 0) + 1);
+        db.ref('deviceLikes/' + deviceId + '/photos/' + photoId).set(true);
+        btn.classList.add('liked'); text.textContent = 'Liked'; photoLiked = true; showToast('Liked!', 'success');
+      }
+    }
+
+    function zoomIn() { currentZoom = Math.min(currentZoom + 0.25, 3); document.getElementById('photoViewerImg').style.transform = 'scale(' + currentZoom + ')'; }
+    function zoomOut() { currentZoom = Math.max(currentZoom - 0.25, 0.5); document.getElementById('photoViewerImg').style.transform = 'scale(' + currentZoom + ')'; }
+    function resetZoom() { currentZoom = 1; document.getElementById('photoViewerImg').style.transform = 'scale(1)'; }
+
+    function openReportModal() { document.getElementById('reportModal').classList.add('active'); }
+    function closeReportModal() { document.getElementById('reportModal').classList.remove('active'); }
+    function submitReport() {
+      const reason = document.getElementById('reportReason').value;
+      if (!reason) { showToast('Please select a reason', 'error'); return; }
+      const details = document.getElementById('reportDetails').value;
+      db.ref('reports').push({ contentId: photoId, contentType: 'photo', reason: reason, details: details, timestamp: Date.now(), deviceId: deviceId });
+      db.ref('photos/' + photoId + '/reports').transaction(v => (v || 0) + 1);
+      showToast('Report submitted', 'success'); closeReportModal();
+      document.getElementById('reportReason').value = ''; document.getElementById('reportDetails').value = '';
+    }
+
+    function openShareModal() { document.getElementById('shareModal').classList.add('active'); document.getElementById('shareUrlInput').value = window.location.href; }
+    function closeShareModal() { document.getElementById('shareModal').classList.remove('active'); }
+    function copyShareUrl() { document.getElementById('shareUrlInput').select(); document.execCommand('copy'); showToast('Link copied', 'success'); }
+    function shareNative() { if (navigator.share) navigator.share({ title: currentPhoto.title, url: window.location.href }); }
+    function shareToTwitter() { window.open('https://twitter.com/intent/tweet?url=' + encodeURIComponent(window.location.href) + '&text=' + encodeURIComponent(currentPhoto.title), '_blank'); }
+    function shareToFacebook() { window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.href), '_blank'); }
+
+    function loadRelatedPhotos() {
+      db.ref('photos').orderByKey().limitToLast(8).once('value', snap => {
+        const data = snap.val(); if (!data) return;
+        const grid = document.getElementById('relatedGrid');
+        Object.keys(data).reverse().forEach(key => {
+          if (key === photoId) return;
+          const photo = data[key];
+          grid.innerHTML += '<div class="related-card" onclick="goToPhoto(\'' + key + '\')"><div class="related-thumb"><img src="' + (photo.thumbnail || photo.imageUrl) + '" alt="' + photo.title + '" loading="lazy"></div><div class="related-body"><div class="related-card-title">' + photo.title + '</div><div class="related-card-meta">' + formatNumber(photo.views || 0) + ' views</div></div></div>';
+        });
+      });
+    }
+    function goToPhoto(id) { const t = document.getElementById('pageTransition'); t.classList.add('active'); setTimeout(() => { window.location.href = 'photodetails.html?id=' + id; }, 400); }
+
+    document.getElementById('reportModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeReportModal(); });
+    document.getElementById('shareModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeShareModal(); });
+
+    document.addEventListener('DOMContentLoaded', () => { initDarkMode(); initHeaderScroll(); initCustomCursor(); loadPhotoData(); });
+  </script>
+</body>
+</html>
