@@ -2,795 +2,1719 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="description" content="KAYBO - Premium streaming platform for immersive video and photo content. Discover curated media experiences.">
-  <meta name="keywords" content="streaming, video, photos, entertainment, KAYBO">
-  <meta name="author" content="KAYBO">
-  <meta name="theme-color" content="#050505">
-  <meta property="og:title" content="KAYBO - Immersive Streaming">
-  <meta property="og:description" content="Discover premium video and photo content on KAYBO.">
-  <meta property="og:type" content="website">
-  <title>indian sexy girls hindi pron xxx video & kaybo</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Checkout - Mega Store</title>
+  <meta name="description" content="Securely complete your apparel order with Cash on Delivery or Real UPI.">
+  <meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png"
+href="https://i.ibb.co/LXnjLDZb/Picsart-26-10-10-22-17-37-672.jpg">
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+  <!-- Razorpay Checkout -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
   <style>
-    /* ============================================================
-       KAYBO - GLOBAL STYLES
-       ============================================================ */
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
-      --bg-primary: #050505; --bg-secondary: #141414; --bg-card: #1a1a1a;
-      --text-primary: #ffffff; --text-secondary: #888888; --text-muted: #555555;
-      --accent: #FF6B35; --accent-hover: #e55a2b; --border: #2a2a2a;
-      --success: #4CAF50; --error: #f44336; --warning: #FF9800;
-      --font-serif: 'Playfair Display', Georgia, serif;
-      --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      --bg-body: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent-color: #0f172a;
+      --accent-hover: #1e293b;
+      --accent-light: #f1f5f9;
+      --sale-red: #ef4444;
+      --success-green: #10b981;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    [data-theme="light"] {
-      --bg-primary: #f5f5f5; --bg-secondary: #e8e8e8; --bg-card: #ffffff;
-      --text-primary: #111111; --text-secondary: #555555; --text-muted: #999999;
-      --border: #d0d0d0;
+
+    body.dark {  
+  --bg-body: #0B0D10;  
+  --bg-surface: #111418;  
+  --bg-card: #171A1F;  
+  --text-main: #F5F5F5;  
+  --text-muted: #9A9FA8;  
+  --border-color: #292D34;  
+  --accent-color: #0B0D10;  
+  --accent-hover: #E6E6E6;  
+  --accent-light: #20242A;  
+  --sale-red: #D94A4A;  
+  --sale-bg: #351315;  
+  --upi-blue: #38bdf8;
+}
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
-    html { scroll-behavior: smooth; }
+
     body {
-      font-family: var(--font-sans); background: var(--bg-primary);
-      color: var(--text-primary); overflow-x: hidden; -webkit-font-smoothing: antialiased;
-    }
-    a { text-decoration: none; color: inherit; }
-    button { border: none; background: none; cursor: pointer; font-family: inherit; color: inherit; }
-    img { max-width: 100%; display: block; }
-    ul, ol { list-style: none; }
-    input, textarea, select { font-family: inherit; outline: none; }
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: var(--bg-primary); }
-    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
-    [data-theme="light"] ::-webkit-scrollbar-thumb { background: #aaa; }
-
-    /* ============================================================
-       CUSTOM CURSOR (Desktop)
-       ============================================================ */
-    .custom-cursor {
-      position: fixed; width: 8px; height: 8px; background: #fff;
-      border-radius: 50%; pointer-events: none; z-index: 99999;
-      transition: width 0.3s, height 0.3s, background 0.3s, opacity 0.3s;
-      transform: translate(-50%, -50%); mix-blend-mode: difference;
-    }
-    .custom-cursor.hovering { width: 40px; height: 40px; background: rgba(255,255,255,0.3); border: 2px solid #fff; }
-    @media (max-width: 768px) { .custom-cursor { display: none; } }
-
-    /* ============================================================
-       LOADING SPINNER
-       ============================================================ */
-    .loader-overlay {
-      position: fixed; inset: 0; background: var(--bg-primary); z-index: 20000;
-      display: flex; align-items: center; justify-content: center; flex-direction: column;
-      transition: opacity 0.5s ease, visibility 0.5s ease;
-    }
-    .loader-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .loader-spinner {
-      width: 48px; height: 48px; border: 3px solid var(--border);
-      border-top-color: var(--accent); border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .loader-text { margin-top: 16px; font-size: 12px; color: var(--text-secondary); letter-spacing: 2px; text-transform: uppercase; }
-
-    /* ============================================================
-       TOAST NOTIFICATIONS
-       ============================================================ */
-    .toast-container {
-      position: fixed; top: 80px; right: 20px; z-index: 30000;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .toast {
-      padding: 14px 20px; border-radius: 2px; font-size: 13px; font-weight: 500;
-      color: #fff; transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      min-width: 260px; max-width: 360px; word-break: break-word;
-    }
-    .toast.show { transform: translateX(0); }
-    .toast-success { background: var(--success); }
-    .toast-error { background: var(--error); }
-    .toast-warning { background: var(--warning); color: #000; }
-
-    /* ============================================================
-       AGE VERIFICATION OVERLAY
-       ============================================================ */
-    .age-overlay {
-      position: fixed; inset: 0; background: rgba(5,5,5,0.98);
-      z-index: 25000; display: flex; align-items: center; justify-content: center;
-      transition: opacity 0.6s ease, visibility 0.6s ease;
-    }
-    .age-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .age-box {
-      text-align: center; max-width: 480px; padding: 40px 30px;
-      border: 1px solid var(--border);
-    }
-    .age-icon {
-      width: 64px; height: 64px; border: 2px solid var(--accent);
-      border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 24px; font-family: var(--font-serif); font-size: 28px;
-      color: var(--accent);
-    }
-    .age-title {
-      font-family: var(--font-serif); font-size: 32px; font-weight: 400;
-      margin-bottom: 12px; letter-spacing: 1px;
-    }
-    .age-subtitle { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 8px; }
-    .age-warning { font-size: 12px; color: var(--error); margin-bottom: 32px; }
-    .age-buttons { display: flex; gap: 16px; justify-content: center; }
-    .age-btn {
-      padding: 14px 36px; font-size: 13px; font-weight: 600; text-transform: uppercase;
-      letter-spacing: 2px; border-radius: 2px; transition: all 0.3s ease;
-    }
-    .age-btn-enter { background: var(--accent); color: #fff; }
-    .age-btn-enter:hover { background: var(--accent-hover); transform: translateY(-2px); }
-    .age-btn-exit { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
-    .age-btn-exit:hover { border-color: var(--error); color: var(--error); }
-
-    /* ============================================================
-       HEADER / NAVIGATION
-       ============================================================ */
-    .main-header {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
-      padding: 16px 24px; display: flex; align-items: center; justify-content: space-between;
-      transition: background 0.3s ease, backdrop-filter 0.3s ease;
-    }
-    .main-header.scrolled { background: rgba(5,5,5,0.85); backdrop-filter: blur(20px); }
-    [data-theme="light"] .main-header.scrolled { background: rgba(245,245,245,0.9); }
-    .header-logo {
-      font-family: var(--font-serif); font-size: 24px; font-weight: 700;
-      color: var(--text-primary); letter-spacing: 3px; cursor: pointer;
-    }
-    .header-logo span { color: var(--accent); }
-    .hamburger {
-      width: 28px; height: 20px; display: flex; flex-direction: column;
-      justify-content: space-between; cursor: pointer; z-index: 10001;
-    }
-    .hamburger span {
-      display: block; height: 2px; background: var(--text-primary);
-      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); }
-    .hamburger.active span:nth-child(2) { transform: rotate(-45deg) translate(0px, 0px); }
-
-    /* ============================================================
-       NAVIGATION DRAWER
-       ============================================================ */
-    .nav-drawer {
-      position: fixed; inset: 0; z-index: 9999; visibility: hidden; pointer-events: none;
-    }
-    .nav-drawer.active { visibility: visible; pointer-events: all; }
-    .nav-panel {
-      position: absolute; right: 0; top: 0; bottom: 0; width: 100%; max-width: 500px;
-      background: var(--bg-primary); border-left: 1px solid var(--border);
-      transform: translateX(100%); transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-      display: flex; flex-direction: column; justify-content: center; padding: 60px 50px;
-    }
-    .nav-drawer.active .nav-panel { transform: translateX(0); }
-    .nav-overlay {
-      position: absolute; inset: 0; background: rgba(0,0,0,0.5);
-      opacity: 0; transition: opacity 0.5s ease;
-    }
-    .nav-drawer.active .nav-overlay { opacity: 1; }
-    .nav-link {
-      font-family: var(--font-serif); font-size: 42px; font-weight: 400;
-      color: var(--text-primary); padding: 12px 0; display: block;
-      transition: color 0.3s ease, transform 0.3s ease; opacity: 0; transform: translateY(40px);
-    }
-    .nav-link:hover { color: var(--text-secondary); transform: translateX(10px); }
-    .nav-link::after {
-      content: ''; display: block; height: 1px; background: var(--border);
-      margin-top: 8px; transform: scaleX(0); transform-origin: left;
-      transition: transform 0.4s ease;
-    }
-    .nav-link:hover::after { transform: scaleX(1); }
-    .nav-drawer.active .nav-link { opacity: 1; transform: translateY(0); transition: opacity 0.6s ease, transform 0.6s ease, color 0.3s ease; }
-    .nav-drawer.active .nav-link:nth-child(1) { transition-delay: 0.15s; }
-    .nav-drawer.active .nav-link:nth-child(2) { transition-delay: 0.22s; }
-    .nav-drawer.active .nav-link:nth-child(3) { transition-delay: 0.29s; }
-    .nav-drawer.active .nav-link:nth-child(4) { transition-delay: 0.36s; }
-    .nav-drawer.active .nav-link:nth-child(5) { transition-delay: 0.43s; }
-    .nav-drawer.active .nav-link:nth-child(6) { transition-delay: 0.50s; }
-    .nav-footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
-
-    /* ============================================================
-       SIDEBAR MENU (SETTINGS)
-       ============================================================ */
-    .sidebar-drawer {
-      position: fixed; inset: 0; z-index: 9998; visibility: hidden; pointer-events: none;
-    }
-    .sidebar-drawer.active { visibility: visible; pointer-events: all; }
-    .sidebar-panel {
-      position: absolute; left: 0; top: 0; bottom: 0; width: 320px;
-      background: var(--bg-secondary); border-right: 1px solid var(--border);
-      transform: translateX(-100%); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-      padding: 80px 24px 24px; overflow-y: auto;
-    }
-    .sidebar-drawer.active .sidebar-panel { transform: translateX(0); }
-    .sidebar-overlay {
-      position: absolute; inset: 0; background: rgba(0,0,0,0.4);
-      opacity: 0; transition: opacity 0.4s ease;
-    }
-    .sidebar-drawer.active .sidebar-overlay { opacity: 1; }
-    .sidebar-title {
-      font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 2px; color: var(--text-muted); margin-bottom: 16px;
-    }
-    .sidebar-section { margin-bottom: 32px; }
-    .sidebar-option {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 0; border-bottom: 1px solid var(--border);
-      cursor: pointer; transition: color 0.2s;
-    }
-    .sidebar-option:hover { color: var(--accent); }
-    .sidebar-option-label { font-size: 14px; }
-    .toggle-switch {
-      width: 44px; height: 24px; background: var(--border);
-      border-radius: 12px; position: relative; transition: background 0.3s;
-    }
-    .toggle-switch.active { background: var(--accent); }
-    .toggle-switch::after {
-      content: ''; position: absolute; width: 20px; height: 20px;
-      background: #fff; border-radius: 50%; top: 2px; left: 2px;
-      transition: transform 0.3s;
-    }
-    .toggle-switch.active::after { transform: translateX(20px); }
-    .lang-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .lang-btn {
-      padding: 10px; font-size: 12px; border: 1px solid var(--border);
-      border-radius: 2px; text-align: center; transition: all 0.2s;
-      color: var(--text-secondary);
-    }
-    .lang-btn:hover { border-color: var(--text-primary); color: var(--text-primary); }
-    .lang-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .sidebar-link {
-      display: block; padding: 10px 0; font-size: 13px; color: var(--text-secondary);
-      transition: color 0.2s;
-    }
-    .sidebar-link:hover { color: var(--text-primary); }
-
-    /* ============================================================
-       BOTTOM NAVIGATION (Mobile)
-       ============================================================ */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
-      background: rgba(5,5,5,0.95); backdrop-filter: blur(20px);
-      border-top: 1px solid var(--border); display: none;
-    }
-    [data-theme="light"] .bottom-nav { background: rgba(245,245,245,0.95); }
-    .bottom-nav-inner {
-      display: flex; justify-content: space-around; align-items: center; padding: 8px 0;
-    }
-    .bottom-nav-item {
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      padding: 6px 16px; color: var(--text-muted); transition: color 0.2s;
-      font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;
-    }
-    .bottom-nav-item.active { color: var(--accent); }
-    .bottom-nav-item svg { width: 22px; height: 22px; }
-    @media (max-width: 768px) {
-      .bottom-nav { display: block; }
-      .main-header { padding: 12px 16px; }
-      .header-logo { font-size: 20px; }
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 90px;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    /* ============================================================
-       HERO SECTION
-       ============================================================ */
-    .hero-section {
-      position: relative; width: 100%; height: 100vh; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .hero-video-bg {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; z-index: 0;
-    }
-    .hero-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(to bottom, rgba(5,5,5,0.3) 0%, rgba(5,5,5,0.1) 40%, rgba(5,5,5,0.6) 80%, var(--bg-primary) 100%);
-      z-index: 1;
-    }
-    .hero-content {
-      position: relative; z-index: 2; text-align: center; padding: 0 20px;
-      max-width: 900px;
-    }
-    .hero-title {
-      font-family: var(--font-serif); font-size: clamp(36px, 8vw, 72px);
-      font-weight: 400; line-height: 1.1; margin-bottom: 16px;
-      letter-spacing: 2px; opacity: 0; transform: translateY(40px);
-    }
-    .hero-title.visible { opacity: 1; transform: translateY(0); transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
-    .hero-subtitle {
-      font-size: 13px; font-weight: 500; text-transform: uppercase;
-      letter-spacing: 4px; color: var(--text-secondary); opacity: 0; transform: translateY(20px);
-    }
-    .hero-subtitle.visible { opacity: 1; transform: translateY(0); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s; }
-    .hero-scroll-indicator {
-      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
-      z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px;
-      opacity: 0.6;
-    }
-    .hero-scroll-indicator span { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; }
-    .scroll-line {
-      width: 1px; height: 40px; background: linear-gradient(to bottom, #fff, transparent);
-      animation: scrollPulse 2s ease-in-out infinite;
-    }
-    @keyframes scrollPulse { 0%, 100% { opacity: 0.3; transform: scaleY(0.6); } 50% { opacity: 1; transform: scaleY(1); } }
-
-    /* ============================================================
-       BANNER SECTION
-       ============================================================ */
-    .banner-section { padding: 20px 24px 0; max-width: 1400px; margin: 0 auto; }
-    .banner-container {
-      position: relative; width: 100%; aspect-ratio: 16/9; max-height: 500px;
-      border-radius: 12px; overflow: hidden;
-    }
-    .banner-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
-    .banner-container:hover .banner-img { transform: scale(1.03); }
-    .banner-content {
-      position: absolute; bottom: 0; left: 0; right: 0; padding: 60px 40px 40px;
-      background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%);
-    }
-    .banner-btn {
-      display: inline-block; padding: 14px 32px; background: var(--accent); color: #fff;
-      font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px;
-      border-radius: 2px; transition: all 0.3s ease;
-    }
-    .banner-btn:hover { background: var(--accent-hover); transform: translateY(-2px); }
-    @media (max-width: 768px) {
-      .banner-section { padding: 12px 12px 0; }
-      .banner-content { padding: 40px 20px 20px; }
-      .banner-btn { padding: 10px 20px; font-size: 11px; }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 12px;
     }
 
-    /* ============================================================
-       VIDEO FEED SECTION
-       ============================================================ */
-    .video-section { padding: 60px 24px 40px; max-width: 1400px; margin: 0 auto; }
-    .section-header {
-      display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;
-    }
-    .section-title {
-      font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
-      color: var(--text-primary);
-    }
-    .section-action {
-      font-size: 12px; color: var(--text-secondary); text-transform: uppercase;
-      letter-spacing: 1px; transition: color 0.2s;
-    }
-    .section-action:hover { color: var(--accent); }
-
-    /* ============================================================
-       VIDEO CARD
-       ============================================================ */
-    .video-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 20px;
-    }
-    .video-card {
-      cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease;
-      border-radius: 12px; overflow: hidden; background: var(--bg-card);
-    }
-    .video-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
-    .video-card-thumbnail {
-      position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden;
-      background: var(--bg-secondary);
-    }
-    .video-card-thumbnail img {
-      width: 100%; height: 100%; object-fit: cover;
-      transition: transform 0.5s ease, opacity 0.4s ease;
-      opacity: 0;
-    }
-    .video-card-thumbnail img.loaded { opacity: 1; }
-    .video-card-thumbnail img.placeholder {
-      opacity: 0.5; filter: blur(10px); transform: scale(1.05);
-    }
-    .video-card:hover .video-card-thumbnail img { transform: scale(1.05); }
-    .video-duration {
-      position: absolute; bottom: 8px; right: 8px;
-      background: rgba(0,0,0,0.85); color: #fff; font-size: 11px;
-      font-weight: 600; padding: 3px 8px; border-radius: 2px;
-    }
-    .video-card-body { padding: 14px; }
-    .video-card-title {
-      font-size: 14px; font-weight: 600; line-height: 1.4;
-      margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical; overflow: hidden; color: var(--text-primary);
-    }
-    .video-card-meta {
-      display: flex; align-items: center; gap: 12px; font-size: 12px;
-      color: var(--text-secondary);
-    }
-    .video-card-meta span { display: flex; align-items: center; gap: 4px; }
-    .save-btn {
-      margin-left: auto; padding: 4px; color: var(--text-muted);
-      transition: color 0.2s; display: flex; align-items: center;
-    }
-    .save-btn:hover { color: var(--accent); }
-    .save-btn.saved { color: var(--accent); }
-
-    /* ============================================================
-       LQIP (Low Quality Image Placeholder)
-       ============================================================ */
-    .lqip-container { position: relative; width: 100%; height: 100%; }
-    .lqip-blur {
-      position: absolute; inset: 0; filter: blur(20px); transform: scale(1.1);
-      opacity: 1; transition: opacity 0.5s ease;
-    }
-    .lqip-blur.hidden { opacity: 0; }
-    .lqip-full {
-      position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s ease;
-    }
-    .lqip-full.loaded { opacity: 1; }
-
-    /* ============================================================
-       DOCUMENTARY CAROUSEL
-       ============================================================ */
-    .carousel-section { padding: 60px 0; overflow: hidden; }
-    .carousel-header { padding: 0 24px; max-width: 1400px; margin: 0 auto 24px; }
-    .carousel-wrapper {
-      display: flex; gap: 20px; overflow-x: auto; padding: 0 24px 20px;
-      scroll-snap-type: x mandatory; scrollbar-width: none;
-    }
-    .carousel-wrapper::-webkit-scrollbar { display: none; }
-    .carousel-card {
-      flex: 0 0 380px; border-radius: 12px; overflow: hidden;
-      background: var(--bg-card); cursor: pointer;
-      scroll-snap-align: start; transition: transform 0.4s ease, box-shadow 0.4s ease;
-    }
-    .carousel-card:hover { transform: scale(1.02); box-shadow: 0 16px 48px rgba(0,0,0,0.5); }
-    .carousel-thumb { position: relative; aspect-ratio: 16/9; overflow: hidden; }
-    .carousel-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
-    .carousel-card:hover .carousel-thumb img { transform: scale(1.08); }
-    .carousel-play {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      background: rgba(0,0,0,0.3); opacity: 0; transition: opacity 0.3s ease;
-    }
-    .carousel-card:hover .carousel-play { opacity: 1; }
-    .carousel-play-icon {
-      width: 56px; height: 56px; border: 2px solid #fff; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .carousel-play-icon svg { width: 20px; height: 20px; fill: #fff; margin-left: 3px; }
-    .carousel-body { padding: 14px; }
-    .carousel-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary); }
-    .carousel-meta { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
-    @media (max-width: 768px) {
-      .carousel-card { flex: 0 0 280px; }
-      .video-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 16px;
+      }
+      body {
+        padding-bottom: 40px;
+      }
     }
 
-    /* ============================================================
-       BRUTALIST FEATURED SECTION
-       ============================================================ */
-    .brutalist-container {
-      position: relative; min-height: 100vh; overflow: hidden;
-      padding: 120px 0; display: flex;
+    /* Site Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      backdrop-filter: blur(8px);
     }
-    .brutalist-text-vertical {
-      position: sticky; top: 80px; left: 0; width: 30%;
-      font-family: var(--font-serif); font-size: clamp(60px, 12vh, 140px);
-      font-weight: 300; color: var(--text-primary); opacity: 0.08;
-      line-height: 1; writing-mode: vertical-rl; text-orientation: mixed;
-      display: flex; align-items: center; justify-content: center;
-      pointer-events: none; user-select: none;
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: 0 12px;
+      max-width: 1200px;
+      margin: 0 auto;
     }
-    .brutalist-grid {
-      width: 70%; display: grid;
-      grid-template-columns: repeat(2, 1fr); gap: 20px; padding-right: 24px;
+
+    @media (min-width: 640px) {
+      .header-inner {
+        height: 64px;
+        padding: 0 16px;
+      }
     }
-    .brutalist-item {
-      border-radius: 12px; overflow: hidden; position: relative;
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      width: 50px;
+    }
+
+    .header-right { justify-content: flex-end; }
+    .header-center { flex: 1; display: flex; justify-content: center; }
+
+    .brand-logo-img {
+      max-width: 130px;
+      height: 38px;
+      object-fit: contain;
+      display: block;
+    }
+
+    @media (min-width: 640px) {
+      .brand-logo-img {
+        max-width: 160px;
+        height: 48px;
+      }
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-    }
-    .brutalist-item:nth-child(odd) { transform: translateY(40px); }
-    .brutalist-item img {
-      width: 100%; height: 100%; object-fit: cover;
-      transition: transform 0.6s ease;
-    }
-    .brutalist-item:hover img { transform: scale(1.05); }
-    .brutalist-item-overlay {
-      position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%);
-      display: flex; align-items: flex-end; padding: 20px;
-      opacity: 0; transition: opacity 0.3s ease;
-    }
-    .brutalist-item:hover .brutalist-item-overlay { opacity: 1; }
-    .brutalist-item-title { font-size: 16px; font-weight: 600; color: #fff; }
-    @media (max-width: 768px) {
-      .brutalist-container { flex-direction: column; padding: 60px 12px; }
-      .brutalist-text-vertical { display: none; }
-      .brutalist-grid { width: 100%; padding: 0; grid-template-columns: 1fr; }
-      .brutalist-item:nth-child(odd) { transform: none; }
+      position: relative;
+      transition: var(--transition);
+      text-decoration: none;
     }
 
-    /* ============================================================
-       FOOTER
-       ============================================================ */
-    .site-footer {
-      background: #ffffff; color: #111; padding: 60px 24px 30px;
-      transition: background 0.3s;
-    }
-    [data-theme="light"] .site-footer { background: #e0e0e0; }
-    .footer-inner { max-width: 1400px; margin: 0 auto; }
-    .footer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; }
-    .footer-col-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 16px; color: #888; }
-    .footer-link { display: block; font-size: 12px; color: #555; padding: 4px 0; transition: color 0.2s; }
-    .footer-link:hover { color: #111; }
-    .footer-bottom { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
-    .footer-brand { font-family: var(--font-serif); font-size: 18px; font-weight: 700; letter-spacing: 2px; }
-    .footer-copyright { font-size: 11px; color: #888; }
-    @media (max-width: 768px) {
-      .footer-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
-      .site-footer { padding: 40px 16px 20px; }
+    .icon-btn:hover { background: var(--accent-light); }
+    .icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+    /* ===== 3-STEP PROGRESS INDICATOR ===== */
+    .steps-wrapper {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px 14px 14px;
+      margin-top: 14px;
     }
 
-    /* ============================================================
-       INFINITE SCROLL LOADER
-       ============================================================ */
-    .infinite-loader {
-      display: flex; align-items: center; justify-content: center; padding: 40px;
-      gap: 12px; opacity: 0; transition: opacity 0.3s;
-    }
-    .infinite-loader.visible { opacity: 1; }
-    .infinite-loader span { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
-
-    /* ============================================================
-       EMPTY STATE
-       ============================================================ */
-    .empty-state { text-align: center; padding: 80px 20px; }
-    .empty-state svg { width: 64px; height: 64px; margin: 0 auto 16px; color: var(--text-muted); }
-    .empty-state p { font-size: 14px; color: var(--text-secondary); }
-
-    /* ============================================================
-       RESPONSIVE UTILITIES
-       ============================================================ */
-    @media (max-width: 768px) {
-      .video-section { padding: 30px 12px; }
-      .section-header { margin-bottom: 16px; }
-      .nav-link { font-size: 28px; }
-      .nav-panel { padding: 40px 24px; max-width: 100%; }
-      .carousel-section { padding: 30px 0; }
+    @media (min-width: 640px) {
+      .steps-wrapper {
+        padding: 20px 24px;
+        margin-top: 20px;
+      }
     }
 
-    /* ============================================================
-       PAGE TRANSITION OVERLAY
-       ============================================================ */
-    .page-transition {
-      position: fixed; inset: 0; background: var(--bg-primary); z-index: 50000;
-      opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+    .steps-track {
+      display: flex;
+      align-items: flex-start;
+      position: relative;
     }
-    .page-transition.active { opacity: 1; pointer-events: all; }
 
-    /* ============================================================
-       ANIMATIONS
-       ============================================================ */
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(30px); }
+    .step-progress-line {
+      position: absolute;
+      top: 17px;
+      left: 12%;
+      right: 12%;
+      height: 3px;
+      background: var(--border-color);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .step-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #047857);
+      border-radius: var(--radius-full);
+      transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .step-node {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+      cursor: default;
+    }
+
+    .step-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      transition: var(--transition);
+    }
+
+    .step-circle .step-check { display: none; width: 16px; height: 16px; stroke: currentColor; stroke-width: 3; fill: none; }
+
+    .step-node.active .step-circle {
+      background: var(--accent-color);
+      border-color: var(--accent-color);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+    }
+
+    body.dark .step-node.active .step-circle {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #090d16;
+    }
+
+    .step-node.completed .step-circle {
+      background: #10b981;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    .step-node.completed .step-num { display: none; }
+    .step-node.completed .step-check { display: block; }
+
+    .step-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: center;
+    }
+
+    .step-node.active .step-label { color: var(--text-main); }
+    .step-node.completed .step-label { color: #059669; }
+
+    @media (min-width: 640px) {
+      .step-circle { width: 36px; height: 36px; font-size: 14px; }
+      .step-label { font-size: 11.5px; }
+      .step-progress-line { top: 18px; }
+    }
+
+    /* ===== WIZARD STEPS ===== */
+    .wizard-step {
+      display: none;
+      animation: stepFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .wizard-step.active { display: block; }
+
+    @keyframes stepFadeIn {
+      from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+
+    /* Checkout Layout */
+    .checkout-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 14px;
     }
-    .animate-fade-in-up { animation: fadeInUp 0.8s ease forwards; }
-    .animate-fade-in { animation: fadeIn 0.6s ease forwards; }
+
+    @media (min-width: 900px) {
+      .checkout-layout {
+        grid-template-columns: 7fr 5fr;
+        gap: 24px;
+        margin-top: 20px;
+        align-items: start;
+      }
+    }
+
+    /* Checkout Card */
+    .checkout-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .checkout-card {
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+    }
+
+    .card-heading {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-heading svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--text-main);
+      stroke-width: 2;
+      fill: none;
+    }
+
+    /* Form Fields */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .form-grid.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .input-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .form-input {
+      height: 42px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 13.5px;
+      outline: none;
+      transition: var(--transition);
+      width: 100%;
+    }
+
+    .form-input:focus {
+      border-color: var(--text-main);
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .verified-user-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      color: #065f46;
+    }
+
+    .verified-user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .verified-check-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #10b981;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .verified-check-icon svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      fill: none;
+    }
+
+    /* Address Section Header */
+    .address-section-header {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    @media (min-width: 520px) {
+      .address-section-header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    .address-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .address-icon-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      background: var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-color);
+      flex-shrink: 0;
+      border: 1px solid var(--border-color);
+    }
+
+    body.dark .address-icon-badge {
+      background: #1e293b;
+      color: #38bdf8;
+    }
+
+    .address-icon-badge svg {
+      width: 18px;
+      height: 18px;
+      stroke-width: 2;
+      fill: none;
+      stroke: currentColor;
+    }
+
+    .address-title-text h2 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    @media (min-width: 640px) {
+      .address-title-text h2 {
+        font-size: 16px;
+      }
+    }
+
+    .address-title-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .btn-add-addr-header {
+      background: var(--accent-color);
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+
+    .btn-add-addr-header:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    body.dark .btn-add-addr-header {
+      background: #38bdf8;
+      color: #090d16;
+    }
+
+    .address-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .address-card {
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: visible;
+    }
+
+    @media (min-width: 640px) {
+      .address-card {
+        padding: 16px;
+      }
+    }
+
+    .address-card.selected {
+      border: 2px solid var(--accent-color);
+      background: rgba(15, 23, 42, 0.02);
+    }
+
+    body.dark .address-card.selected {
+      border: 2px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .addr-active-destination-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      font-size: 11px;
+      font-weight: 800;
+      align-self: flex-start;
+    }
+
+    .addr-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .addr-name-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .addr-radio-indicator {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: var(--transition);
+      background: var(--bg-card);
+    }
+
+    .address-card.selected .addr-radio-indicator {
+      border-color: var(--accent-color);
+      background: var(--accent-color);
+    }
+
+    body.dark .address-card.selected .addr-radio-indicator {
+      border-color: #38bdf8;
+      background: #38bdf8;
+    }
+
+    .addr-radio-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: none;
+    }
+
+    .address-card.selected .addr-radio-dot { display: block; }
+
+    .addr-recipient-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      word-break: break-word;
+      line-height: 1.3;
+    }
+
+    .addr-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .addr-type-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: inline-block;
+    }
+
+    .addr-type-pill.type-home { background: #eff6ff; color: #1d4ed8; }
+    .addr-type-pill.type-work { background: #faf5ff; color: #6b21a8; }
+    .addr-type-pill.type-other { background: #f1f5f9; color: #334155; }
+
+    .addr-default-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: var(--radius-full);
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+      display: inline-block;
+    }
+
+    .addr-content-body {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-left: 0;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .addr-content-body {
+        padding-left: 26px;
+      }
+    }
+
+    .addr-full-text {
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .addr-pincode-chip {
+      font-weight: 800;
+      color: var(--text-main);
+      background: var(--accent-light);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      display: inline-block;
+    }
+
+    .addr-phone-row {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .addr-deliver-here-btn {
+      width: 100%;
+      height: 38px;
+      background: var(--accent-color);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: var(--transition);
+      margin-top: 4px;
+    }
+
+    .addr-deliver-here-btn:active {
+      transform: scale(0.98);
+    }
+
+    body.dark .addr-deliver-here-btn {
+      background: #38bdf8;
+      color: #090d16;
+    }
+
+    .addr-actions-grid {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .addr-actions-grid .addr-action-btn {
+      flex: 1 1 auto;
+      text-align: center;
+      justify-content: center;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      min-height: 34px;
+    }
+
+    .addr-action-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .addr-action-btn:hover {
+      background: var(--accent-light);
+    }
+
+    .addr-action-btn.delete {
+      color: var(--sale-red);
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+
+    .addr-action-btn.delete:hover {
+      background: #fee2e2;
+    }
+
+    /* Address Form Panel */
+    .address-form-panel {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .address-form-panel {
+        padding: 20px;
+      }
+    }
+
+    .addr-type-selectors {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .addr-type-btn {
+      flex: 1;
+      padding: 8px 6px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .addr-type-btn.active {
+      border-color: var(--accent-color);
+      background: var(--accent-color);
+      color: #ffffff;
+    }
+
+    .btn-save-addr {
+      flex: 1;
+      height: 42px;
+      background: var(--accent-color);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-cancel-addr {
+      height: 42px;
+      padding: 0 16px;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ===== WIZARD NAVIGATION BUTTONS ===== */
+    .wizard-nav {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-wizard-back {
+      height: 46px;
+      padding: 0 20px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+    }
+
+    .btn-wizard-back:hover { background: var(--accent-light); }
+
+    .btn-wizard-next {
+      flex: 1;
+      height: 46px;
+      background: var(--accent-color);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+
+    .btn-wizard-next:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+    body.dark .btn-wizard-next {
+      background: #38bdf8;
+      color: #090d16;
+    }
+
+    /* Payment Radio Cards */
+    .payment-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .payment-option-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      background: var(--bg-surface);
+      transition: var(--transition);
+    }
+
+    .payment-option-card.selected {
+      border-color: var(--accent-color);
+      background: var(--accent-light);
+    }
+
+    body.dark .payment-option-card.selected {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .payment-radio-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      background: var(--bg-card);
+      transition: var(--transition);
+    }
+
+    .payment-radio-dot::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: none;
+    }
+
+    .payment-option-card.selected .payment-radio-dot {
+      border-color: var(--accent-color);
+      background: var(--accent-color);
+    }
+
+    body.dark .payment-option-card.selected .payment-radio-dot {
+      border-color: #38bdf8;
+      background: #38bdf8;
+    }
+
+    .payment-option-card.selected .payment-radio-dot::after { display: block; }
+
+    .cod-advance-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #92400e;
+    }
+
+    .cod-advance-note svg { flex-shrink: 0; margin-top: 1px; }
+
+    /* Confirm Step */
+    .confirm-block {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .confirm-block { padding: 16px; }
+    }
+
+    .confirm-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .confirm-block-title {
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-main);
+    }
+
+    .confirm-block-title svg {
+      width: 15px;
+      height: 15px;
+      stroke: var(--text-main);
+      stroke-width: 2;
+      fill: none;
+    }
+
+    .confirm-edit-link {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #2563eb;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .confirm-detail-text {
+      font-size: 12.5px;
+      color: var(--text-main);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .confirm-detail-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .payment-summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .payment-summary-pill.cod { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+    .payment-summary-pill.paid { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+
+    .order-item-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .order-item-mini:last-child { border-bottom: none; }
+
+    .mini-img {
+      width: 44px;
+      height: 52px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      background: var(--accent-light);
+      flex-shrink: 0;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .summary-row.bold {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+      border-top: 1px dashed var(--border-color);
+      padding-top: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-place-order {
+      width: 100%;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: var(--accent-color);
+      color: #ffffff;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+      transition: var(--transition);
+    }
+
+    /* Mobile Sticky Bottom Bar */
+    .mobile-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+    }
+
+    @media (min-width: 640px) {
+      .mobile-bottom-bar {
+        display: none;
+      }
+    }
+
+    /* Modal */
+    .success-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(5px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .success-modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .success-dialog {
+      background: var(--bg-surface);
+      width: 100%;
+      max-width: 440px;
+      border-radius: var(--radius-lg);
+      padding: 24px 18px;
+      text-align: center;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      pointer-events: auto;
+      transform: translateY(-16px);
+      opacity: 0;
+      transition: all 0.25s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* PIN Code Processing Indicator */
+    .pincode-processing-row {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: var(--accent-light);
+      border: 1px solid var(--border-color);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .pincode-processing-row.active { display: flex; }
+
+    .pincode-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border-color);
+      border-top-color: var(--accent-color);
+      border-radius: 50%;
+      animation: pinSpin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pinSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .pincode-processing-dots::after {
+      content: '';
+      animation: pinDots 1.2s steps(4, end) infinite;
+    }
+
+    @keyframes pinDots {
+      0%   { content: ''; }
+      25%  { content: '.'; }
+      50%  { content: '..'; }
+      75%  { content: '...'; }
+    }
+
+    .pincode-success-row {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--success-green);
+    }
+    .pincode-success-row.active { display: flex; }
+
+    .form-input.pincode-loading {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .form-input.pincode-success {
+      border-color: var(--success-green);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.12);
+    }
+
+    .form-input.pincode-error {
+      border-color: var(--sale-red);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.10);
+    }
+
+    .rzp-badge-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
   </style>
 </head>
-<body data-theme="dark">
+<body>
 
-  <!-- ==================== CUSTOM CURSOR ==================== -->
-  <div class="custom-cursor" id="customCursor"></div>
-
-  <!-- ==================== PAGE TRANSITION ==================== -->
-  <div class="page-transition" id="pageTransition"></div>
-
-  <!-- ==================== LOADER ==================== -->
-  <div class="loader-overlay" id="loaderOverlay">
-    <div class="loader-spinner"></div>
-    <div class="loader-text" data-i18n="loading">Loading</div>
-  </div>
-
-  <!-- ==================== TOAST CONTAINER ==================== -->
-  <div class="toast-container" id="toastContainer"></div>
-
-  <!-- ==================== AGE VERIFICATION ==================== -->
-  <div class="age-overlay" id="ageOverlay">
-    <div class="age-box">
-      <div class="age-icon">18</div>
-      <h2 class="age-title" data-i18n="ageTitle">Age Verification</h2>
-      <p class="age-subtitle" data-i18n="ageSubtitle">This website contains age-restricted content. You must be 18 years or older to enter.</p>
-      <p class="age-warning" data-i18n="ageWarning">By entering, you confirm you are of legal age.</p>
-      <div class="age-buttons">
-        <button class="age-btn age-btn-enter" id="ageEnter" data-i18n="enter">Enter</button>
-        <button class="age-btn age-btn-exit" id="ageExit" data-i18n="leave">Leave</button>
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="cart.html" class="icon-btn" aria-label="Back to Cart">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </a>
       </div>
-    </div>
-  </div>
-
-  <!-- ==================== HEADER ==================== -->
-  <header class="main-header" id="mainHeader">
-    <a href="index.html" class="header-logo" onclick="navigateTo(event, 'index.html')">K<span>A</span>YBO</a>
-    <div class="hamburger" id="hamburger" onclick="toggleNavDrawer()">
-      <span></span>
-      <span></span>
+      <div class="header-center">
+        <a href="index.html">
+          <img src="https://i.ibb.co/qMHHK4Hp/IMG-20260930-212512.png" alt="Logo" class="brand-logo-img">
+        </a>
+      </div>
+      <div class="header-right">
+        <div class="icon-btn" style="border:none; cursor:default;" aria-label="Secure">
+          <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </div>
+      </div>
     </div>
   </header>
 
-  <!-- ==================== NAVIGATION DRAWER ==================== -->
-  <div class="nav-drawer" id="navDrawer">
-    <div class="nav-overlay" onclick="toggleNavDrawer()"></div>
-    <div class="nav-panel">
-      <a href="index.html" class="nav-link" onclick="navigateTo(event, 'index.html')" data-i18n="navHome">Home</a>
-      <a href="photo.html" class="nav-link" onclick="navigateTo(event, 'photo.html')" data-i18n="navPhotos">Photos</a>
-      <a href="search.html" class="nav-link" onclick="navigateTo(event, 'search.html')" data-i18n="navSearch">Search</a>
-      <a href="save.html" class="nav-link" onclick="navigateTo(event, 'save.html')" data-i18n="navSaved">Saved</a>
-      <a href="about.html" class="nav-link" onclick="navigateTo(event, 'about.html')" data-i18n="navAbout">About</a>
-      <a href="#" class="nav-link" onclick="toggleSidebarDrawer(); toggleNavDrawer(); return false;" data-i18n="navSettings">Settings</a>
-      <div class="nav-footer"> KAYBO 2026. All rights reserved.</div>
+  <!-- Checkout Main Form -->
+  <main class="container">
+
+    <!-- ===== 3-STEP PROGRESS BAR ===== -->
+    <div class="steps-wrapper">
+      <div class="steps-track">
+        <div class="step-progress-line"><div class="step-progress-fill" id="stepProgressFill"></div></div>
+
+        <div class="step-node active" id="stepNode1" onclick="goToStep(1)">
+          <div class="step-circle">
+            <span class="step-num">1</span>
+            <svg class="step-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <span class="step-label">Address</span>
+        </div>
+
+        <div class="step-node" id="stepNode2" onclick="goToStep(2)">
+          <div class="step-circle">
+            <span class="step-num">2</span>
+            <svg class="step-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <span class="step-label">Payment</span>
+        </div>
+
+        <div class="step-node" id="stepNode3" onclick="goToStep(3)">
+          <div class="step-circle">
+            <span class="step-num">3</span>
+            <svg class="step-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <span class="step-label">Confirm</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verified Customer Banner (Pre-filled from index.html) -->
+    <div id="verifiedUserBanner" class="verified-user-banner" style="display: none; margin-top: 14px;">
+      <div class="verified-user-info">
+        <div class="verified-check-icon">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <div>
+          <div style="font-size: 13px; font-weight: 800;" id="bannerUserName">Verified Customer</div>
+          <div style="font-size: 11px; opacity: 0.85;" id="bannerUserPhone">Mobile number pre-filled and verified</div>
+        </div>
+      </div>
+      <span style="font-size: 11px; font-weight: 700; background: #ffffff; padding: 3px 8px; border-radius: 9999px; border: 1px solid #a7f3d0;">Auto Filled</span>
+    </div>
+
+    <div class="checkout-layout">
+
+      <!-- Left Column: Wizard Steps -->
+      <div>
+
+        <!-- ================= STEP 1: ADDRESS ================= -->
+        <section class="wizard-step active" id="wizardStep1">
+          <div class="checkout-card" id="addressSectionCard" style="margin-bottom: 0;">
+            <div class="address-section-header">
+              <div class="address-title-group">
+                <div class="address-icon-badge">
+                  <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                </div>
+                <div class="address-title-text">
+                  <h2>Step 1 &mdash; Delivery Destination Address</h2>
+                  <p>Select destination or add new address</p>
+                </div>
+              </div>
+
+              <!-- SINGLE Add New Address Button -->
+              <button type="button" class="btn-add-addr-header" id="headerAddAddrBtn" onclick="openAddressForm(null)">
+                <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Add Address</span>
+              </button>
+            </div>
+
+            <!-- Saved Addresses List View -->
+            <div id="savedAddressesContainer" class="address-card-list"></div>
+
+            <!-- Address Form Panel (Add / Edit) -->
+            <div id="addressFormPanel" class="address-form-panel" style="display: none;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color);">
+                <div>
+                  <h3 id="addrFormTitle" style="font-size: 14px; font-weight: 800; color: var(--text-main); margin: 0;">Add Delivery Address</h3>
+                  <p style="font-size: 11px; color: var(--text-muted); margin: 2px 0 0 0;">Enter complete shipping destination details</p>
+                </div>
+                <button type="button" class="addr-action-btn" onclick="cancelAddressForm()" style="padding: 4px 8px;">Close</button>
+              </div>
+
+              <div style="margin-bottom: 12px;">
+                <label class="input-label">Address Type</label>
+                <div class="addr-type-selectors">
+                  <button type="button" class="addr-type-btn active" id="typeBtnHome" onclick="selectAddressType('Home')">Home</button>
+                  <button type="button" class="addr-type-btn" id="typeBtnWork" onclick="selectAddressType('Work')">Work / Office</button>
+                  <button type="button" class="addr-type-btn" id="typeBtnOther" onclick="selectAddressType('Other')">Other</button>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="input-group">
+                  <label class="input-label">Full Name *</label>
+                  <input type="text" id="custName" class="form-input" placeholder="Name " required>
+                </div>
+
+                <div class="form-grid two-col">
+                  <div class="input-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <label class="input-label">10-Digit Mobile Number *</label>
+                      <span id="custPhoneStatusBadge" style="font-size: 10px; font-weight: 800; color: #d97706;">● Unverified</span>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                      <input type="tel" id="custPhone" class="form-input" placeholder="phone number" maxlength="10" inputmode="tel" required oninput="handlePhoneInputChange()">
+                      <button type="button" id="verifyInlinePhoneBtn" class="btn-add-addr-header" style="height: 42px; padding: 0 12px; font-size: 11px; white-space: nowrap;" onclick="triggerInlinePhoneVerification()">Verify</button>
+                    </div>
+                  </div>
+                  <div class="input-group">
+                    <label class="input-label">Alternative Phone (Optional)</label>
+                    <input type="tel" id="custAltPhone" class="form-input" placeholder="Optional backup number" maxlength="10" inputmode="tel">
+                  </div>
+                </div>
+
+                <div class="form-grid two-col">
+                  <div class="input-group">
+                    <label class="input-label">PIN Code (6 digits) *</label>
+                    <input type="text" id="custPincode" class="form-input" placeholder="pincode " maxlength="6" inputmode="numeric" required oninput="handlePincodeAutoFill()">
+                    <div class="pincode-processing-row" id="pincodeProcessingRow">
+                      <div class="pincode-spinner"></div>
+                      <span>Detecting City &amp; State<span class="pincode-processing-dots"></span></span>
+                    </div>
+                    <div class="pincode-success-row" id="pincodeSuccessRow">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <span id="pincodeSuccessText">Location detected successfully</span>
+                    </div>
+                  </div>
+                  <div class="input-group">
+                    <label class="input-label">Town / City *</label>
+                    <input type="text" id="custCity" class="form-input" placeholder="example Mumbai" required>
+                  </div>
+                </div>
+
+                <div class="input-group">
+                  <label class="input-label">House No., Flat, Building, Street Address *</label>
+                  <input type="text" id="custStreet" class="form-input" placeholder="example 153 building " required>
+                </div>
+
+                <div class="form-grid two-col">
+                  <div class="input-group">
+                    <label class="input-label">Area / Colony / Landmark *</label>
+                    <input type="text" id="custLandmark" class="form-input" placeholder="example Ambani road" required>
+                  </div>
+                  <div class="input-group">
+                    <label class="input-label">State *</label>
+                    <input type="text" id="custState" class="form-input" placeholder=" state name" required>
+                  </div>
+                </div>
+
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 4px; padding: 8px; background: var(--bg-surface); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                  <input type="checkbox" id="custIsDefault" style="width: 16px; height: 16px; accent-color: var(--accent-color);">
+                  <span>Set as my default primary delivery address</span>
+                </label>
+
+                <div style="display: flex; gap: 8px; margin-top: 10px;">
+                  <button type="button" class="btn-save-addr" id="saveAddrBtn" onclick="handleSaveAddress()">Save &amp; Deliver Here</button>
+                  <button type="button" class="btn-cancel-addr" id="cancelAddrBtn" onclick="cancelAddressForm()">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-nav">
+            <button type="button" class="btn-wizard-next" onclick="goToStep(2)">
+              <span>Continue to Payment</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ================= STEP 2: PAYMENT ================= -->
+        <section class="wizard-step" id="wizardStep2">
+          <div class="checkout-card" style="margin-bottom: 0;">
+            <h2 class="card-heading">
+              <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+              <span>Step 2 &mdash; Payment Method</span>
+            </h2>
+
+            <div class="payment-options">
+              <!-- Cash On Delivery (₹20 Partial Advance) -->
+              <div class="payment-option-card selected" id="optCodCard" onclick="selectPaymentMethod('COD')">
+                <div class="payment-radio-dot"></div>
+                <div style="flex:1;">
+                  <div style="font-size: 13.5px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px;">
+                    <span>Cash on Delivery (COD)</span>
+                    <span style="font-size: 10px; padding: 2px 7px; border-radius: 9999px; background: #fffbeb; color: #92400e; border: 1px solid #fde68a; font-weight: 800;">&#8377;20 ADVANCE</span>
+                  </div>
+                  <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">Pay &#8377;20 advance online now &amp; the remaining balance in cash to the delivery boy at your doorstep.</div>
+                  <div class="cod-advance-note">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#d97706" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <span>Confirm order ke waqt sirf <strong>&#8377;20 advance payment</strong> karna hoga (Razorpay secure gateway). Baaki ka amount delivery partner ko cash / UPI se dijiyega.</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Online Payment / UPI (FULL PAYMENT - ENABLED) -->
+              <div class="payment-option-card" id="optUpiCard" onclick="selectPaymentMethod('UPI')">
+                <div class="payment-radio-dot"></div>
+                <div style="flex:1;">
+                  <div style="font-size: 13.5px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px;">
+                    <span style="display: flex; align-items: center; gap: 6px;">
+                      <span>Online Payment / UPI</span>
+                      <svg viewBox="0 0 24 24" width="15" height="15" stroke="#2563eb" stroke-width="2" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                    </span>
+                    <span style="font-size: 10px; padding: 2px 7px; border-radius: 9999px; background: #eff6ff; color: #1d4ed8; font-weight: 800; border: 1px solid #bfdbfe;">FULL PAYMENT</span>
+                  </div>
+                  <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">Pay the complete order amount online via UPI, Card, NetBanking or Wallets (Razorpay). Order confirm hote hi payment successful hoga.</div>
+                  <div class="cod-advance-note" style="background:#eff6ff; border-color:#bfdbfe; color:#1e40af;">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#2563eb" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                    <span>Poora total amount <strong>abhi online pay</strong> karna hoga. Payment successful hone ke baad hi aapka order confirm hoga.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-nav">
+            <button type="button" class="btn-wizard-back" onclick="goToStep(1)">
+              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+              <span>Back</span>
+            </button>
+            <button type="button" class="btn-wizard-next" onclick="goToStep(3)">
+              <span>Review &amp; Confirm Order</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ================= STEP 3: CONFIRM ================= -->
+        <section class="wizard-step" id="wizardStep3">
+          <div class="checkout-card" style="margin-bottom: 0;">
+            <h2 class="card-heading">
+              <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              <span>Step 3 &mdash; Confirm Your Order</span>
+            </h2>
+
+            <!-- Deliver To -->
+            <div class="confirm-block">
+              <div class="confirm-block-header">
+                <div class="confirm-block-title">
+                  <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  <span>Deliver To</span>
+                </div>
+                <button type="button" class="confirm-edit-link" onclick="goToStep(1)">Change</button>
+              </div>
+              <div id="confirmAddressText" class="confirm-detail-text">Address loading...</div>
+            </div>
+
+            <!-- Payment Mode -->
+            <div class="confirm-block">
+              <div class="confirm-block-header">
+                <div class="confirm-block-title">
+                  <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                  <span>Payment Mode</span>
+                </div>
+                <button type="button" class="confirm-edit-link" onclick="goToStep(2)">Change</button>
+              </div>
+              <div id="confirmPaymentText" class="confirm-detail-text"></div>
+              <div id="confirmPaymentBadge" style="margin-top: 8px;"></div>
+            </div>
+
+            <!-- Price Breakup -->
+            <div class="confirm-block">
+              <div class="confirm-block-title" style="margin-bottom: 10px;">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                <span>Price Breakup</span>
+              </div>
+              <div class="summary-row">
+                <span>Items Subtotal</span>
+                <span id="confirmSubtotalText">&#8377;0</span>
+              </div>
+              <div class="summary-row" id="confirmDiscountRow" style="display: none; color: var(--success-green);">
+                <span>Coupon Discount</span>
+                <span id="confirmDiscountText" style="font-weight: 700;">- &#8377;0</span>
+              </div>
+              <div class="summary-row" id="confirmAdvanceRow" style="display: none; color: #b45309;">
+                <span>Advance Paid Now (Online)</span>
+                <span id="confirmAdvanceText" style="font-weight: 700;">- &#8377;20</span>
+              </div>
+              <div class="summary-row" id="confirmDueRow" style="display: none; color: var(--sale-red);">
+                <span>Balance Due (Pay to Delivery Boy)</span>
+                <span id="confirmDueText" style="font-weight: 700;">&#8377;0</span>
+              </div>
+              <div class="summary-row">
+                <span>Delivery Fee</span>
+                <span style="color: var(--success-green); font-weight: 700;">FREE</span>
+              </div>
+              <div class="summary-row bold">
+                <span>Total Order Amount</span>
+                <span id="confirmGrandTotalText" style="color: #047857;">&#8377;0</span>
+              </div>
+            </div>
+
+            <button class="btn-place-order" id="placeOrderBtn" onclick="handlePlaceOrder()">
+              <svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              <span id="placeOrderBtnText">Pay &#8377;20 Advance &amp; Place Order</span>
+            </button>
+
+            <div class="rzp-badge-note">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              <span>100% secure payments powered by Razorpay</span>
+            </div>
+          </div>
+
+          <div class="wizard-nav">
+            <button type="button" class="btn-wizard-back" onclick="goToStep(2)">
+              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+              <span>Back to Payment</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Column: Order Items Summary (sticky on desktop) -->
+      <div style="position: sticky; top: 76px;">
+        <section class="checkout-card" style="margin-bottom: 0;">
+          <h2 class="card-heading">
+            <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+            <span>Order Items (<span id="checkoutItemCount">0</span>)</span>
+          </h2>
+
+          <div id="checkoutItemsList" style="max-height: 240px; overflow-y: auto; margin-bottom: 12px;"></div>
+
+          <div class="summary-row">
+            <span>Items Subtotal</span>
+            <span id="coSubtotalText">&#8377;0</span>
+          </div>
+
+          <div class="summary-row" id="coDiscountRow" style="display: none; color: var(--success-green);">
+            <span>Coupon Discount</span>
+            <span id="coDiscountText" style="font-weight: 700;">- &#8377;0</span>
+          </div>
+
+          <div class="summary-row" id="coAdvanceRow" style="display: none; color: #b45309;">
+            <span>Advance (COD)</span>
+            <span id="coAdvanceText" style="font-weight: 700;">- &#8377;20</span>
+          </div>
+
+          <div class="summary-row" id="coDueRow" style="display: none; color: var(--sale-red);">
+            <span>Due to Delivery Boy</span>
+            <span id="coDueText" style="font-weight: 700;">&#8377;0</span>
+          </div>
+
+          <div class="summary-row">
+            <span>Delivery Fee</span>
+            <span style="color: var(--success-green); font-weight: 700;">FREE</span>
+          </div>
+
+          <div class="summary-row bold">
+            <span>Amount Payable</span>
+            <span id="coGrandTotalText" style="color: #047857;">&#8377;0</span>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Mobile Sticky Checkout Bottom Bar -->
+  <div class="mobile-bottom-bar">
+    <div>
+      <div style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;" id="mobileLabelText">Total Payable</div>
+      <div id="mobileTotalText" style="font-size: 17px; font-weight: 900; color: var(--text-main);">&#8377;0</div>
+    </div>
+    <button type="button" class="btn-place-order" style="margin-top: 0; width: auto; flex: 1; height: 42px; font-size: 13px;" onclick="handleMobileBarAction()">
+      <span id="mobileBtnText">Continue</span>
+    </button>
+  </div>
+
+  <!-- Mandatory Phone Number OTP Verification Modal for buy.html -->
+  <div class="success-modal" id="buyOtpModal">
+    <div class="success-dialog" style="text-align: left; max-width: 420px;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+        <div>
+          <div style="font-size: 11px; font-weight: 800; color: #047857; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Security Check</div>
+          <h2 style="font-size: 17px; font-weight: 800; color: var(--text-main); margin: 0;">Verify Mobile Number</h2>
+        </div>
+        <button type="button" onclick="closeBuyOtpModal()" aria-label="Close" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 4px;">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <p style="font-size: 12.5px; color: var(--text-muted); line-height: 1.45; margin-bottom: 14px;">
+        To confirm your order and delivery updates, please enter the 6-digit OTP code sent to <strong id="buyOtpTargetPhone" style="color: var(--text-main);">+91 9876543210</strong>.
+      </p>
+
+      <div style="background: var(--accent-light); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 14px;">
+        <label style="font-size: 11px; font-weight: 800; color: var(--text-main); display: block; margin-bottom: 6px;">Enter 6-Digit OTP Code</label>
+        <input type="text" id="buyOtpCodeInput" maxlength="6" inputmode="numeric" placeholder="••••••" style="width: 100%; height: 50px; text-align: center; font-size: 24px; font-weight: 900; letter-spacing: 10px; font-family: monospace; border-radius: var(--radius-md); border: 1.5px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); outline: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 11.5px;">
+          <span style="color: var(--text-muted);" id="buyOtpTimerText">Resend in 60s</span>
+          <button type="button" id="buyOtpResendBtn" disabled onclick="handleBuyResendOtp()" style="background: none; border: none; color: #2563eb; font-weight: 700; cursor: pointer; text-decoration: underline;">Resend OTP</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-place-order" id="buyOtpVerifySubmitBtn" onclick="handleBuyVerifyAndSubmit()" style="margin-top: 0; height: 44px; font-size: 13.5px;">
+        <span id="buyOtpVerifyBtnText">Verify &amp; Continue</span>
+      </button>
+
+      <div style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; font-size: 11px; color: var(--text-muted);">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <span>Verified via otp.dev SMS service. 100% confidential.</span>
+      </div>
     </div>
   </div>
 
-  <!-- ==================== SIDEBAR DRAWER ==================== -->
-  <div class="sidebar-drawer" id="sidebarDrawer">
-    <div class="sidebar-overlay" onclick="toggleSidebarDrawer()"></div>
-    <div class="sidebar-panel">
-      <div class="sidebar-section">
-        <div class="sidebar-title" data-i18n="appearance">Appearance</div>
-        <div class="sidebar-option" onclick="toggleDarkMode()">
-          <span class="sidebar-option-label" data-i18n="darkMode">Dark Mode</span>
-          <div class="toggle-switch" id="darkModeToggle"></div>
-        </div>
+  <!-- Order Success Modal -->
+  <div class="success-modal" id="orderSuccessModal">
+    <div class="success-dialog">
+      <div style="width: 52px; height: 52px; border-radius: 50%; background: #dcfce7; color: #15803d; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+        <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
       </div>
-      <div class="sidebar-section">
-        <div class="sidebar-title" data-i18n="language">Language</div>
-        <div class="lang-grid">
-          <button class="lang-btn active" onclick="setLanguage('en')">English</button>
-          <button class="lang-btn" onclick="setLanguage('hi')">Hindi</button>
-          <button class="lang-btn" onclick="setLanguage('bn')">Bangla</button>
-          <button class="lang-btn" onclick="setLanguage('es')">Spanish</button>
-          <button class="lang-btn" onclick="setLanguage('pt')">Portuguese</button>
-          <button class="lang-btn" onclick="setLanguage('ja')">Japanese</button>
-          <button class="lang-btn" onclick="setLanguage('ru')">Russian</button>
-          <button class="lang-btn" onclick="setLanguage('de')">German</button>
-          <button class="lang-btn" onclick="setLanguage('fr')">French</button>
-          <button class="lang-btn" onclick="setLanguage('ar')">Arabic</button>
-          <button class="lang-btn" onclick="setLanguage('id')">Indonesian</button>
-          <button class="lang-btn" onclick="setLanguage('ta')">Tamil</button>
-          <button class="lang-btn" onclick="setLanguage('te')">Telugu</button>
-        </div>
+      <h2 style="font-size: 18px; font-weight: 900; margin-bottom: 4px;">Order Placed Successfully!</h2>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;" id="successModalSubText">Your payment is confirmed &amp; order has been recorded securely.</p>
+
+      <div style="background: var(--accent-light); padding: 10px; border-radius: var(--radius-md); margin-bottom: 16px; font-size: 12px; text-align: left;">
+        <div>Order ID: <strong id="successOrderIdDisplay">ORD_12345</strong></div>
+        <div id="successPaymentInfo" style="color: var(--text-muted); font-size: 11px; margin-top: 2px;">Estimated delivery in 4-6 business days.</div>
       </div>
-      <div class="sidebar-section">
-        <div class="sidebar-title" data-i18n="legal">Legal</div>
-        <a href="privacypolicy.html" class="sidebar-link" onclick="navigateTo(event, 'privacypolicy.html')">Privacy Policy</a>
-        <a href="termsconditions.html" class="sidebar-link" onclick="navigateTo(event, 'termsconditions.html')">Terms & Conditions</a>
-        <a href="disclaimer.html" class="sidebar-link" onclick="navigateTo(event, 'disclaimer.html')">Disclaimer</a>
-        <a href="18+Policy.html" class="sidebar-link" onclick="navigateTo(event, '18+Policy.html')">18+ Policy</a>
-      </div>
+
+      <a href="myorder.html" class="btn-place-order" style="text-decoration: none; height: 42px;">View in My Orders</a>
+      <a href="index.html" style="display: block; font-size: 12px; color: var(--text-muted); margin-top: 12px; text-decoration: underline;">Return to Home</a>
     </div>
   </div>
 
-  <!-- ==================== HERO SECTION ==================== -->
-  <section class="hero-section" id="heroSection">
-    <video class="hero-video-bg" autoplay muted loop playsinline poster="https://base44.app/api/apps/69b2c580b6ba9bccc5964f50/files/mp/public/69b2c580b6ba9bccc5964f50/413a52aa0_IMG_20260630_175943.jpg">
-      <source src="https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-network-connections-27611-large.mp4" type="video/mp4">
-    </video>
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-      <h1 class="hero-title" id="heroTitle" data-i18n="heroTitle"> WORLD PRON VIDEOS </h1>
-      <p class="hero-subtitle" id="heroSubtitle" data-i18n="heroSubtitle"> SEXY WOMEN PRO</p>
-    </div>
-    <div class="hero-scroll-indicator">
-      <span data-i18n="scroll">Scroll</span>
-      <div class="scroll-line"></div>
-    </div>
-  </section>
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
 
-  <!-- ==================== BANNER SECTION ==================== -->
-  <section class="banner-section" id="bannerSection" style="display:none;">
-    <div class="banner-container" id="bannerContainer" onclick="handleBannerClick()">
-      <img class="banner-img" id="bannerImage" src="" alt="Featured Banner">
-      <div class="banner-content">
-        <a href="#" class="banner-btn" id="bannerBtn" data-i18n="watchNow">Watch Now</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== VIDEO FEED SECTION ==================== -->
-  <section class="video-section" id="videoSection">
-    <div class="section-header">
-      <h2 class="section-title" data-i18n="latestVideos">Latest Videos</h2>
-      <a href="search.html" class="section-action" onclick="navigateTo(event, 'search.html')" data-i18n="viewAll">View All</a>
-    </div>
-    <div class="video-grid" id="videoGrid"></div>
-    <div class="infinite-loader" id="infiniteLoader">
-      <div class="loader-spinner" style="width:24px;height:24px;border-width:2px;"></div>
-      <span data-i18n="loadingMore">Loading more</span>
-    </div>
-  </section>
-
-  <!-- ==================== DOCUMENTARY CAROUSEL ==================== -->
-  <section class="carousel-section" id="carouselSection">
-    <div class="carousel-header">
-      <h2 class="section-title" data-i18n="trendingNow">Trending Now</h2>
-    </div>
-    <div class="carousel-wrapper" id="carouselWrapper"></div>
-  </section>
-
-  <!-- ==================== BRUTALIST FEATURED SECTION ==================== -->
-  <section class="brutalist-container" id="brutalistSection">
-    <div class="brutalist-text-vertical" id="brutalistText">SELECTED WORKS</div>
-    <div class="brutalist-grid" id="brutalistGrid"></div>
-  </section>
-
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-grid">
-        <div>
-          <div class="footer-col-title" data-i18n="platform">Platform</div>
-          <a href="index.html" class="footer-link" onclick="navigateTo(event, 'index.html')">Home</a>
-          <a href="photo.html" class="footer-link" onclick="navigateTo(event, 'photo.html')">Photos</a>
-          <a href="search.html" class="footer-link" onclick="navigateTo(event, 'search.html')">Search</a>
-          <a href="save.html" class="footer-link" onclick="navigateTo(event, 'save.html')">Saved</a>
-        </div>
-        <div>
-          <div class="footer-col-title" data-i18n="company">Company</div>
-          <a href="about.html" class="footer-link" onclick="navigateTo(event, 'about.html')">About Us</a>
-          <a href="#" class="footer-link">Careers</a>
-          <a href="#" class="footer-link">Contact</a>
-          <a href="#" class="footer-link">Press</a>
-        </div>
-        <div>
-          <div class="footer-col-title" data-i18n="legal">Legal</div>
-          <a href="privacypolicy.html" class="footer-link" onclick="navigateTo(event, 'privacypolicy.html')">Privacy Policy</a>
-          <a href="termsconditions.html" class="footer-link" onclick="navigateTo(event, 'termsconditions.html')">Terms & Conditions</a>
-          <a href="disclaimer.html" class="footer-link" onclick="navigateTo(event, 'disclaimer.html')">Disclaimer</a>
-          <a href="18+Policy.html" class="footer-link" onclick="navigateTo(event, '18+Policy.html')">18+ Policy</a>
-        </div>
-        <div>
-          <div class="footer-col-title" data-i18n="social">Social</div>
-          <a href="#" class="footer-link">Instagram</a>
-          <a href="#" class="footer-link">YouTube</a>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <div class="footer-brand">KAYBO</div>
-        <div class="footer-copyright"> KAYBO. All rights reserved.</div>
-      </div>
-    </div>
-  </footer>
-
-  <!-- ==================== BOTTOM NAVIGATION ==================== -->
-  <nav class="bottom-nav">
-    <div class="bottom-nav-inner">
-      <a href="index.html" class="bottom-nav-item active" onclick="navigateTo(event, 'index.html')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span data-i18n="navHome">Home</span>
-      </a>
-      <a href="photo.html" class="bottom-nav-item" onclick="navigateTo(event, 'photo.html')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-        <span data-i18n="navPhotos">Photos</span>
-      </a>
-      <a href="search.html" class="bottom-nav-item" onclick="navigateTo(event, 'search.html')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <span data-i18n="navSearch">Search</span>
-      </a>
-      <a href="save.html" class="bottom-nav-item" onclick="navigateTo(event, 'save.html')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
-        <span data-i18n="navSaved">Saved</span>
-      </a>
-    </div>
-  </nav>
-
-  <!-- ==================== SCRIPTS ==================== -->
   <script>
-    // ============================================================
-    // FIREBASE CONFIGURATION
-    // ============================================================
+    /* ================= RAZORPAY CONFIG ================= */
+    const RAZORPAY_KEY_ID = "rzp_live_TucsOuR1IaTSGc";
+    const COD_ADVANCE_AMOUNT = 20; // Rupees - partial advance for COD orders
+
     const firebaseConfig = {
       apiKey: "AIzaSyBQnUabSu6WGbq1te-hBEAYPZdOO93_Mfk",
       authDomain: "mega-store-2025.firebaseapp.com",
@@ -801,440 +1725,1107 @@
       appId: "1:190838364165:web:43a969b7b852777061e46c",
       measurementId: "G-CZR2N1HF9K"
     };
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
 
-    // ============================================================
-    // DEVICE ID GENERATION
-    // ============================================================
-    function getDeviceId() {
-      let deviceId = localStorage.getItem('kaybo_device_id');
-      if (!deviceId) {
-        const raw = navigator.userAgent + '|' + screen.width + 'x' + screen.height + '|' + navigator.language + '|' + Date.now();
-        let hash = 0;
-        for (let i = 0; i < raw.length; i++) {
-          const char = raw.charCodeAt(i);
-          hash = ((hash << 5) - hash) + char; hash |= 0;
+    if (window.firebase && !firebase.apps.length) {
+      try { firebase.initializeApp(firebaseConfig); } catch(e){}
+    }
+    const db = window.firebase ? firebase.database() : null;
+
+    function getUserId() {
+      let uid = localStorage.getItem("userId");
+      if (!uid) {
+        uid = "user_" + Date.now() + "_" + Math.random().toString(36).substring(2, 9);
+        localStorage.setItem("userId", uid);
+      }
+      return uid;
+    }
+    const currentUserId = getUserId();
+
+    function showToast(msg) {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+      const t = document.createElement("div");
+      t.className = "toast";
+      t.textContent = msg;
+      container.appendChild(t);
+      requestAnimationFrame(() => t.classList.add("show"));
+      setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 300); }, 3000);
+    }
+
+    let checkoutItems = [];
+    let selectedPayment = "COD";
+    const isUpiLocked = false; // ONLINE PAYMENT / UPI ENABLED NOW
+
+    /* ================= 3-STEP WIZARD ENGINE ================= */
+    let currentStep = 1;
+
+    function goToStep(step) {
+      // Validation guards
+      if (step >= 2) {
+        const formPanel = document.getElementById("addressFormPanel");
+        if (formPanel.style.display !== "none") {
+          const nameInput = document.getElementById("custName").value.trim();
+          if (nameInput) { handleSaveAddress(); }
         }
-        deviceId = 'd_' + Math.abs(hash).toString(36) + '_' + Math.random().toString(36).substr(2, 6);
-        localStorage.setItem('kaybo_device_id', deviceId);
+        if (!userAddresses || userAddresses.length === 0) {
+          showToast("Please add and save your delivery address first");
+          step = 1;
+        }
       }
-      return deviceId;
-    }
-    const deviceId = getDeviceId();
 
-    // ============================================================
-    // TRANSLATIONS
-    // ============================================================
-    const translations = {
-      en: { loading: 'Loading', ageTitle: 'Age Verification', ageSubtitle: 'This website contains age-restricted content. You must be 18 years or older to enter.', ageWarning: 'By entering, you confirm you are of legal age.', enter: 'Enter', leave: 'Leave', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'Scroll', watchNow: 'Watch Now', latestVideos: 'Latest Videos', viewAll: 'View All', trendingNow: 'Trending Now', loadingMore: 'Loading more', navHome: 'Home', navPhotos: 'Photos', navSearch: 'Search', navSaved: 'Saved', navAbout: 'About', navSettings: 'Settings', appearance: 'Appearance', darkMode: 'Dark Mode', language: 'Language', legal: 'Legal', platform: 'Platform', company: 'Company', social: 'Social', views: 'views', save: 'Save', saved: 'Saved', share: 'Share', report: 'Report', like: 'Like', dislike: 'Dislike', searchPlaceholder: 'Search videos...', noResults: 'No results found', emptySaved: 'No saved videos yet', ago: 'ago', days: 'days', hours: 'hours', minutes: 'min', today: 'Today', category: 'Category', duration: 'Duration' },
-      hi: { loading: 'लोड हो रहा है', ageTitle: 'आयु सत्यापन', ageSubtitle: 'इस वेबसाइट में उम्र-प्रतिबंधित सामग्री है। प्रवेश करने के लिए आपकी उम्र 18 वर्ष या अधिक होनी चाहिए।', ageWarning: 'प्रवेश करके, आप पुष्टि करते हैं कि आप कानूनी उम्र के हैं।', enter: 'प्रवेश', leave: 'निकास', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'स्क्रॉल', watchNow: 'अभी देखें', latestVideos: 'नवीनतम वीडियो', viewAll: 'सभी देखें', trendingNow: 'ट्रेंडिंग', loadingMore: 'और लोड हो रहा है', navHome: 'होम', navPhotos: 'फोटो', navSearch: 'खोज', navSaved: 'सहेजे', navAbout: 'बारे में', navSettings: 'सेटिंग्स', appearance: 'दिखावट', darkMode: 'डार्क मोड', language: 'भाषा', legal: 'कानूनी', platform: 'प्लेटफॉर्म', company: 'कंपनी', social: 'सोशल', views: 'व्यूज', save: 'सहेजें', saved: 'सहेजा गया', share: 'साझा करें', report: 'रिपोर्ट', like: 'पसंद', dislike: 'नापसंद', searchPlaceholder: 'वीडियो खोजें...', noResults: 'कोई परिणाम नहीं', emptySaved: 'अभी तक कोई सहेजा वीडियो नहीं', ago: 'पहले', days: 'दिन', hours: 'घंटे', minutes: 'मिनट', today: 'आज', category: 'श्रेणी', duration: 'अवधि' },
-      bn: { loading: 'লোড হচ্ছে', ageTitle: 'বয়স যাচাইকরণ', ageSubtitle: 'এই ওয়েবসাইটে বয়স-সীমাবদ্ধ কন্টেন্ট রয়েছে। প্রবেশ করতে আপনার বয়স ১৮ বছর বা তার বেশি হতে হবে।', ageWarning: 'প্রবেশ করে, আপনি নিশ্চিত করেন যে আপনি আইনি বয়সের।', enter: 'প্রবেশ', leave: 'প্রস্থান', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'স্ক্রল', watchNow: 'এখন দেখুন', latestVideos: 'সর্বশেষ ভিডিও', viewAll: 'সব দেখুন', trendingNow: 'ট্রেন্ডিং', loadingMore: 'আরও লোড হচ্ছে', navHome: 'হোম', navPhotos: 'ফটো', navSearch: 'অনুসন্ধান', navSaved: 'সংরক্ষিত', navAbout: 'সম্পর্কে', navSettings: 'সেটিংস', appearance: 'আবির্ভাব', darkMode: 'ডার্ক মোড', language: 'ভাষা', legal: 'আইনি', platform: 'প্ল্যাটফর্ম', company: 'কোম্পানি', social: 'সোশ্যাল', views: 'ভিউ', save: 'সংরক্ষণ', saved: 'সংরক্ষিত', share: 'শেয়ার', report: 'রিপোর্ট', like: 'লাইক', dislike: 'ডিসলাইক', searchPlaceholder: 'ভিডিও অনুসন্ধান...', noResults: 'কোন ফলাফল নেই', emptySaved: 'এখনও কোন সংরক্ষিত ভিডিও নেই', ago: 'আগে', days: 'দিন', hours: 'ঘন্টা', minutes: 'মিনিট', today: 'আজ', category: 'বিভাগ', duration: 'সময়কাল' },
-      es: { loading: 'Cargando', ageTitle: 'Verificacion de Edad', ageSubtitle: 'Este sitio web contiene contenido restringido por edad. Debes tener 18 anos o mas para entrar.', ageWarning: 'Al ingresar, confirmas que eres mayor de edad.', enter: 'Entrar', leave: 'Salir', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'Desplazar', watchNow: 'Ver Ahora', latestVideos: 'Videos Recientes', viewAll: 'Ver Todo', trendingNow: 'Tendencias', loadingMore: 'Cargando mas', navHome: 'Inicio', navPhotos: 'Fotos', navSearch: 'Buscar', navSaved: 'Guardados', navAbout: 'Acerca', navSettings: 'Ajustes', appearance: 'Apariencia', darkMode: 'Modo Oscuro', language: 'Idioma', legal: 'Legal', platform: 'Plataforma', company: 'Empresa', social: 'Social', views: 'vistas', save: 'Guardar', saved: 'Guardado', share: 'Compartir', report: 'Reportar', like: 'Me gusta', dislike: 'No me gusta', searchPlaceholder: 'Buscar videos...', noResults: 'Sin resultados', emptySaved: 'Aun no hay videos guardados', ago: 'hace', days: 'dias', hours: 'horas', minutes: 'min', today: 'Hoy', category: 'Categoria', duration: 'Duracion' },
-      pt: { loading: 'Carregando', ageTitle: 'Verificacao de Idade', ageSubtitle: 'Este site contem conteudo restrito por idade. Voce deve ter 18 anos ou mais para entrar.', ageWarning: 'Ao entrar, voce confirma que tem idade legal.', enter: 'Entrar', leave: 'Sair', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'Rolar', watchNow: 'Assistir Agora', latestVideos: 'Videos Recentes', viewAll: 'Ver Todos', trendingNow: 'Em Alta', loadingMore: 'Carregando mais', navHome: 'Inicio', navPhotos: 'Fotos', navSearch: 'Pesquisar', navSaved: 'Salvos', navAbout: 'Sobre', navSettings: 'Configuracoes', appearance: 'Apariencia', darkMode: 'Modo Escuro', language: 'Idioma', legal: 'Legal', platform: 'Plataforma', company: 'Empresa', social: 'Social', views: 'visualizacoes', save: 'Salvar', saved: 'Salvo', share: 'Compartilhar', report: 'Denunciar', like: 'Curtir', dislike: 'Descurtir', searchPlaceholder: 'Pesquisar videos...', noResults: 'Nenhum resultado', emptySaved: 'Nenhum video salvo ainda', ago: 'atras', days: 'dias', hours: 'horas', minutes: 'min', today: 'Hoje', category: 'Categoria', duration: 'Duracao' },
-      ja: { loading: 'ロード中', ageTitle: '年齢確認', ageSubtitle: 'このウェブサイトには年齢制限のあるコンテンツが含まれています。18歳以上である必要があります。', ageWarning: '入ることで、あなたは法定年齢であることを確認します。', enter: '入る', leave: '出る', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'スクロール', watchNow: '今すぐ見る', latestVideos: '最新動画', viewAll: 'すべて見る', trendingNow: 'トレンド', loadingMore: 'さらに読み込み', navHome: 'ホーム', navPhotos: '写真', navSearch: '検索', navSaved: '保存済み', navAbout: 'について', navSettings: '設定', appearance: '外観', darkMode: 'ダークモード', language: '言語', legal: '法的', platform: 'プラットフォーム', company: '会社', social: 'ソーシャル', views: '回視聴', save: '保存', saved: '保存済み', share: '共有', report: '報告', like: 'いいね', dislike: '低評価', searchPlaceholder: '動画を検索...', noResults: '結果がありません', emptySaved: '保存された動画はありません', ago: '前', days: '日', hours: '時間', minutes: '分', today: '今日', category: 'カテゴリー', duration: '再生時間' },
-      ru: { loading: 'Загрузка', ageTitle: 'Проверка возраста', ageSubtitle: 'Этот сайт содержит контент с возрастными ограничениями. Вам должно быть 18 лет или больше.', ageWarning: 'Входя, вы подтверждаете, что достигли совершеннолетия.', enter: 'Войти', leave: 'Выйти', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'Прокрутка', watchNow: 'Смотреть', latestVideos: 'Новые видео', viewAll: 'Смотреть все', trendingNow: 'В тренде', loadingMore: 'Загрузка', navHome: 'Главная', navPhotos: 'Фото', navSearch: 'Поиск', navSaved: 'Сохраненные', navAbout: 'О нас', navSettings: 'Настройки', appearance: 'Внешний вид', darkMode: 'Темный режим', language: 'Язык', legal: 'Правовой', platform: 'Платформа', company: 'Компания', social: 'Соцсети', views: 'просмотров', save: 'Сохранить', saved: 'Сохранено', share: 'Поделиться', report: 'Пожаловаться', like: 'Нравится', dislike: 'Не нравится', searchPlaceholder: 'Поиск видео...', noResults: 'Нет результатов', emptySaved: 'Нет сохраненных видео', ago: 'назад', days: 'дней', hours: 'часов', minutes: 'мин', today: 'Сегодня', category: 'Категория', duration: 'Длительность' },
-      de: { loading: 'Laden', ageTitle: 'Altersverifizierung', ageSubtitle: 'Diese Website enthalt altersbeschrankte Inhalte. Sie mussen 18 Jahre oder alter sein.', ageWarning: 'Mit dem Betreten bestatigen Sie, dass Sie volljahrig sind.', enter: 'Eintreten', leave: 'Verlassen', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'Scrollen', watchNow: 'Jetzt ansehen', latestVideos: 'Neueste Videos', viewAll: 'Alle anzeigen', trendingNow: 'Trending', loadingMore: 'Mehr laden', navHome: 'Startseite', navPhotos: 'Fotos', navSearch: 'Suche', navSaved: 'Gespeichert', navAbout: 'Uber', navSettings: 'Einstellungen', appearance: 'Erscheinungsbild', darkMode: 'Dunkelmodus', language: 'Sprache', legal: 'Rechtlich', platform: 'Plattform', company: 'Unternehmen', social: 'Sozial', views: 'Aufrufe', save: 'Speichern', saved: 'Gespeichert', share: 'Teilen', report: 'Melden', like: 'Gefallt mir', dislike: 'Gefallt mir nicht', searchPlaceholder: 'Videos suchen...', noResults: 'Keine Ergebnisse', emptySaved: 'Noch keine gespeicherten Videos', ago: 'vor', days: 'Tagen', hours: 'Stunden', minutes: 'Min', today: 'Heute', category: 'Kategorie', duration: 'Dauer' },
-      fr: { loading: 'Chargement', ageTitle: 'Verification de l age', ageSubtitle: 'Ce site contient du contenu reserve aux adultes. Vous devez avoir 18 ans ou plus.', ageWarning: 'En entrant, vous confirmez etre majeur.', enter: 'Entrer', leave: 'Quitter', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'Defiler', watchNow: 'Regarder', latestVideos: 'Dernieres Videos', viewAll: 'Tout voir', trendingNow: 'Tendances', loadingMore: 'Chargement', navHome: 'Accueil', navPhotos: 'Photos', navSearch: 'Rechercher', navSaved: 'Enregistres', navAbout: 'A propos', navSettings: 'Parametres', appearance: 'Apparence', darkMode: 'Mode Sombre', language: 'Langue', legal: 'Mentions', platform: 'Plateforme', company: 'Entreprise', social: 'Social', views: 'vues', save: 'Enregistrer', saved: 'Enregistre', share: 'Partager', report: 'Signaler', like: 'J aime', dislike: 'Je n aime pas', searchPlaceholder: 'Rechercher des videos...', noResults: 'Aucun resultat', emptySaved: 'Aucune video enregistree', ago: 'il y a', days: 'jours', hours: 'heures', minutes: 'min', today: 'Aujourd hui', category: 'Categorie', duration: 'Duree' },
-      ar: { loading: 'جاري التحميل', ageTitle: 'التحقق من العمر', ageSubtitle: 'يحتوي هذا الموقع على محتوى مقيد بالعمر. يجب أن يكون عمرك 18 عامًا أو أكثر.', ageWarning: 'بإدخالك، تؤكد أنك في السن القانونية.', enter: 'دخول', leave: 'خروج', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'تمرير', watchNow: 'شاهد الآن', latestVideos: 'أحدث الفيديوهات', viewAll: 'عرض الكل', trendingNow: 'الأكثر رواجًا', loadingMore: 'تحميل المزيد', navHome: 'الرئيسية', navPhotos: 'الصور', navSearch: 'بحث', navSaved: 'المحفوظات', navAbout: 'حول', navSettings: 'الإعدادات', appearance: 'المظهر', darkMode: 'الوضع الداكن', language: 'اللغة', legal: 'قانوني', platform: 'المنصة', company: 'الشركة', social: 'اجتماعي', views: 'مشاهدات', save: 'حفظ', saved: 'محفوظ', share: 'مشاركة', report: 'إبلاغ', like: 'إعجاب', dislike: 'عدم إعجاب', searchPlaceholder: 'البحث في الفيديوهات...', noResults: 'لا توجد نتائج', emptySaved: 'لا توجد فيديوهات محفوظة', ago: 'منذ', days: 'أيام', hours: 'ساعات', minutes: 'دقيقة', today: 'اليوم', category: 'الفئة', duration: 'المدة' },
-      id: { loading: 'Memuat', ageTitle: 'Verifikasi Usia', ageSubtitle: 'Situs web ini berisi konten yang dibatasi usia. Anda harus berusia 18 tahun atau lebih.', ageWarning: 'Dengan memasuki, Anda mengonfirmasi bahwa Anda sudah cukup umur.', enter: 'Masuk', leave: 'Keluar', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'Gulir', watchNow: 'Tonton Sekarang', latestVideos: 'Video Terbaru', viewAll: 'Lihat Semua', trendingNow: 'Sedang Tren', loadingMore: 'Memuat lebih banyak', navHome: 'Beranda', navPhotos: 'Foto', navSearch: 'Cari', navSaved: 'Disimpan', navAbout: 'Tentang', navSettings: 'Pengaturan', appearance: 'Tampilan', darkMode: 'Mode Gelap', language: 'Bahasa', legal: 'Hukum', platform: 'Platform', company: 'Perusahaan', social: 'Sosial', views: 'penonton', save: 'Simpan', saved: 'Tersimpan', share: 'Bagikan', report: 'Laporkan', like: 'Suka', dislike: 'Tidak suka', searchPlaceholder: 'Cari video...', noResults: 'Tidak ada hasil', emptySaved: 'Belum ada video yang disimpan', ago: 'yang lalu', days: 'hari', hours: 'jam', minutes: 'menit', today: 'Hari ini', category: 'Kategori', duration: 'Durasi' },
-      ta: { loading: 'ஏற்றுகிறது', ageTitle: 'வயது சரிபார்ப்பு', ageSubtitle: 'இந்த இணையதளம் வயது வரம்புள்ள உள்ளடக்கத்தைக் கொண்டுள்ளது. நுழைய 18 வயது அல்லது அதற்கு மேல் இருக்க வேண்டும்.', ageWarning: 'நுழைவதன் மூலம், நீங்கள் சட்டப்பூர்வ வயதை அடைந்திருப்பதை உறுதிப்படுத்துகிறீர்கள்.', enter: 'நுழைய', leave: 'வெளியேறு', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'ஸ்க்ரால்', watchNow: 'இப்போது பார்', latestVideos: 'சமீபத்திய வீடியோக்கள்', viewAll: 'அனைத்தையும் காண்க', trendingNow: 'பிரபலமானவை', loadingMore: 'மேலும் ஏற்றுகிறது', navHome: 'முகப்பு', navPhotos: 'புகைப்படங்கள்', navSearch: 'தேடு', navSaved: 'சேமித்தவை', navAbout: 'பற்றி', navSettings: 'அமைப்புகள்', appearance: 'தோற்றம்', darkMode: 'இருள் பயன்முறை', language: 'மொழி', legal: 'சட்டபூர்வ', platform: 'தளம்', company: 'நிறுவனம்', social: 'சமூக', views: 'பார்வைகள்', save: 'சேமி', saved: 'சேமித்தது', share: 'பகிர்', report: 'புகார்', like: 'விருப்பம்', dislike: 'விருப்பமற்றது', searchPlaceholder: 'வீடியோக்களைத் தேடு...', noResults: 'முடிவுகள் இல்லை', emptySaved: 'இதுவரை சேமிக்கப்பட்ட வீடியோக்கள் இல்லை', ago: 'முன்பு', days: 'நாட்கள்', hours: 'மணி', minutes: 'நிமிடம்', today: 'இன்று', category: 'வகை', duration: 'காலம்' },
-      te: { loading: 'లోడ్ అవుతోంది', ageTitle: 'వయస్సు ధృవీకరణ', ageSubtitle: 'ఈ వెబ్‌సైట్ వయస్సు పరిమిత కంటెంట్‌ను కలిగి ఉంది. ప్రవేశించడానికి మీ వయస్సు 18 సంవత్సరాలు లేదా అంతకంటే ఎక్కువ ఉండాలి.', ageWarning: 'ప్రవేశించడం ద్వారా, మీరు చట్టబద్ధమైన వయస్సులో ఉన్నారని నిర్ధారించుకుంటారు.', enter: 'ప్రవేశించు', leave: 'నిష్క్రమించు', heroTitle: 'IMMERSIVE REALITIES', heroSubtitle: 'A CURATED JOURNEY', scroll: 'స్క్రోల్', watchNow: 'ఇప్పుడే చూడండి', latestVideos: 'తాజా వీడియోలు', viewAll: 'అన్నీ చూడండి', trendingNow: 'ట్రెండింగ్', loadingMore: 'మరింత లోడ్ అవుతోంది', navHome: 'హోమ్', navPhotos: 'ఫోటోలు', navSearch: 'శోధన', navSaved: 'సేవ్ చేసినవి', navAbout: 'గురించి', navSettings: 'సెట్టింగ్‌లు', appearance: 'రూపం', darkMode: 'డార్క్ మోడ్', language: 'భాష', legal: 'చట్టపరమైన', platform: 'ప్లాట్‌ఫారమ్', company: 'కంపెనీ', social: 'సోషల్', views: 'వీక్షణలు', save: 'సేవ్', saved: 'సేవ్ చేయబడింది', share: 'షేర్', report: 'నివేదించు', like: 'లైక్', dislike: 'డిస్‌లైక్', searchPlaceholder: 'వీడియోలను శోధించండి...', noResults: 'ఫలితాలు లేవు', emptySaved: 'ఇంకా సేవ్ చేసిన వీడియోలు లేవు', ago: 'క్రితం', days: 'రోజులు', hours: 'గంటలు', minutes: 'నిమిషాలు', today: 'ఈరోజు', category: 'వర్గం', duration: 'వ్యవధి' }
-    };
+      currentStep = step;
 
-    // ============================================================
-    // LANGUAGE SYSTEM
-    // ============================================================
-    let currentLang = localStorage.getItem('kaybo_language') || 'en';
-    function setLanguage(lang) {
-      currentLang = lang;
-      localStorage.setItem('kaybo_language', lang);
-      document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
-      event.target.classList.add('active');
-      applyTranslations();
-    }
-    function applyTranslations() {
-      const t = translations[currentLang] || translations.en;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (t[key]) el.textContent = t[key];
-      });
+      // Toggle step sections
+      document.getElementById("wizardStep1").classList.toggle("active", step === 1);
+      document.getElementById("wizardStep2").classList.toggle("active", step === 2);
+      document.getElementById("wizardStep3").classList.toggle("active", step === 3);
+
+      // Update step nodes
+      for (let i = 1; i <= 3; i++) {
+        const node = document.getElementById("stepNode" + i);
+        node.classList.toggle("active", i === step);
+        node.classList.toggle("completed", i < step);
+      }
+
+      // Progress fill: step1=0%, step2=50%, step3=100%
+      const fillPct = step === 1 ? "0%" : (step === 2 ? "50%" : "100%");
+      document.getElementById("stepProgressFill").style.width = fillPct;
+
+      if (step === 3) renderConfirmStep();
+
+      updateMobileBar();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // ============================================================
-    // DARK MODE
-    // ============================================================
-    let isDarkMode = localStorage.getItem('kaybo_darkmode') !== 'false';
-    function initDarkMode() {
-      if (!isDarkMode) {
-        document.body.setAttribute('data-theme', 'light');
-        document.getElementById('darkModeToggle').classList.remove('active');
+    function updateMobileBar() {
+      const grandTotal = getCheckoutGrandTotal();
+      const labelEl = document.getElementById("mobileLabelText");
+      const totalEl = document.getElementById("mobileTotalText");
+      const btnTextEl = document.getElementById("mobileBtnText");
+
+      if (currentStep === 1) {
+        labelEl.textContent = "Total Payable";
+        totalEl.innerHTML = "&#8377;" + grandTotal;
+        btnTextEl.textContent = "Continue to Payment";
+      } else if (currentStep === 2) {
+        labelEl.textContent = "Total Payable";
+        totalEl.innerHTML = "&#8377;" + grandTotal;
+        btnTextEl.textContent = "Review Order";
       } else {
-        document.body.setAttribute('data-theme', 'dark');
-        document.getElementById('darkModeToggle').classList.add('active');
+        if (selectedPayment === "COD") {
+          labelEl.textContent = "Advance Now (COD)";
+          totalEl.innerHTML = "&#8377;" + COD_ADVANCE_AMOUNT;
+          btnTextEl.textContent = "Pay ₹" + COD_ADVANCE_AMOUNT + " & Place";
+        } else {
+          labelEl.textContent = "Pay Online (Full)";
+          totalEl.innerHTML = "&#8377;" + grandTotal;
+          btnTextEl.textContent = "Pay & Place Order";
+        }
       }
     }
-    function toggleDarkMode() {
-      isDarkMode = !isDarkMode;
-      localStorage.setItem('kaybo_darkmode', isDarkMode);
-      document.body.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
-      const toggle = document.getElementById('darkModeToggle');
-      toggle.classList.toggle('active', isDarkMode);
+
+    function handleMobileBarAction() {
+      if (currentStep === 1) goToStep(2);
+      else if (currentStep === 2) goToStep(3);
+      else handlePlaceOrder();
     }
 
-    // ============================================================
-    // AGE VERIFICATION
-    // ============================================================
-    function initAgeVerification() {
-      const verified = localStorage.getItem('kaybo_age_verified');
-      const overlay = document.getElementById('ageOverlay');
-      if (!verified) {
-        overlay.classList.remove('hidden');
+    function selectPaymentMethod(method) {
+      selectedPayment = method;
+      document.getElementById("optCodCard").classList.toggle("selected", method === "COD");
+      document.getElementById("optUpiCard").classList.toggle("selected", method === "UPI");
+
+      const btnText = document.getElementById("placeOrderBtnText");
+      if (method === "COD") {
+        btnText.textContent = "Pay \u20B9" + COD_ADVANCE_AMOUNT + " Advance & Place Order";
       } else {
-        overlay.classList.add('hidden');
+        btnText.textContent = "Pay \u20B9" + getCheckoutGrandTotal() + " Online & Place Order";
       }
-      document.getElementById('ageEnter').addEventListener('click', () => {
-        localStorage.setItem('kaybo_age_verified', 'true');
-        overlay.classList.add('hidden');
+      updateMobileBar();
+    }
+
+    /* ================= CONFIRM STEP RENDER ================= */
+    function renderConfirmStep() {
+      const activeAddress = userAddresses.find(a => a.id === selectedAddressId) || userAddresses[0];
+      if (activeAddress) {
+        document.getElementById("confirmAddressText").innerHTML =
+          "<strong>" + (activeAddress.name || "Recipient") + "</strong> &bull; " + (activeAddress.phone || "") +
+          "<br>" + [activeAddress.street, activeAddress.landmark, activeAddress.city, activeAddress.state, activeAddress.pincode].filter(Boolean).join(", ");
+      }
+
+      const grandTotal = getCheckoutGrandTotal();
+      const dueAmount = Math.max(0, grandTotal - COD_ADVANCE_AMOUNT);
+
+      const payText = document.getElementById("confirmPaymentText");
+      const payBadge = document.getElementById("confirmPaymentBadge");
+      if (selectedPayment === "COD") {
+        payText.innerHTML = "Cash on Delivery &mdash; Pay <strong>\u20B9" + COD_ADVANCE_AMOUNT + " advance</strong> online now via Razorpay. Remaining <strong>\u20B9" + dueAmount + "</strong> pay karein delivery boy ko product milne par.";
+        payBadge.innerHTML = '<span class="payment-summary-pill cod">\u20B9' + COD_ADVANCE_AMOUNT + ' now &bull; \u20B9' + dueAmount + ' on delivery</span>';
+      } else {
+        payText.innerHTML = "Online Payment / UPI &mdash; Full amount <strong>\u20B9" + grandTotal + "</strong> abhi online pay karein (UPI / Card / NetBanking). Payment successful hone ke baad hi order confirm hoga.";
+        payBadge.innerHTML = '<span class="payment-summary-pill paid">Full payment \u20B9' + grandTotal + ' online</span>';
+      }
+
+      document.getElementById("confirmSubtotalText").innerHTML = "&#8377;" + getCheckoutSubtotal();
+      const discRow = document.getElementById("confirmDiscountRow");
+      const discount = Math.max(0, getCheckoutSubtotal() - grandTotal);
+      discRow.style.display = discount > 0 ? "flex" : "none";
+      document.getElementById("confirmDiscountText").innerHTML = "- &#8377;" + discount;
+
+      const advRow = document.getElementById("confirmAdvanceRow");
+      const dueRow = document.getElementById("confirmDueRow");
+      if (selectedPayment === "COD") {
+        advRow.style.display = "flex";
+        dueRow.style.display = "flex";
+        document.getElementById("confirmAdvanceText").innerHTML = "- &#8377;" + COD_ADVANCE_AMOUNT;
+        document.getElementById("confirmDueText").innerHTML = "&#8377;" + dueAmount;
+      } else {
+        advRow.style.display = "none";
+        dueRow.style.display = "none";
+      }
+
+      document.getElementById("confirmGrandTotalText").innerHTML = "&#8377;" + grandTotal;
+
+      const btnText = document.getElementById("placeOrderBtnText");
+      if (selectedPayment === "COD") {
+        btnText.textContent = "Pay \u20B9" + COD_ADVANCE_AMOUNT + " Advance & Place Order";
+      } else {
+        btnText.textContent = "Pay \u20B9" + grandTotal + " Online & Place Order";
+      }
+    }
+
+    /* --- Phone Number OTP Verification Engine for Checkout --- */
+    const OTP_API_KEY = "6d2f1de47feff0b1220a27146320d5d2";
+    const OTP_TEMPLATE_ID = "6fd610db-8592-4859-acc6-cc7de9426b38";
+    const OTP_SENDER_NAME = "OTP Dev";
+
+    let buyOtpTimerInterval = null;
+    let buyOtpCountdownSeconds = 60;
+    let pendingBuyVerificationPhone = "";
+    let onBuyOtpVerifiedSuccessCallback = null;
+
+    function getVerifiedPhonesList() {
+      try {
+        const list = JSON.parse(localStorage.getItem("verified_phones") || "[]");
+        const profile = JSON.parse(localStorage.getItem("user_profile") || "null");
+        if (profile && profile.phone && profile.isVerified && !list.includes(profile.phone)) {
+          list.push(profile.phone);
+        }
+        return list;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function isPhoneVerified(phone) {
+      const clean = (phone || "").toString().trim().replace(/\D/g, "");
+      if (!clean || clean.length !== 10) return false;
+      const list = getVerifiedPhonesList();
+      return list.includes(clean);
+    }
+
+    function markPhoneAsVerified(phone) {
+      const clean = (phone || "").toString().trim().replace(/\D/g, "");
+      if (!clean) return;
+      const list = getVerifiedPhonesList();
+      if (!list.includes(clean)) {
+        list.push(clean);
+        localStorage.setItem("verified_phones", JSON.stringify(list));
+      }
+      let profile = {};
+      try { profile = JSON.parse(localStorage.getItem("user_profile") || "{}"); } catch(e){}
+      profile.phone = clean;
+      profile.isVerified = true;
+      localStorage.setItem("user_profile", JSON.stringify(profile));
+    }
+
+    function updatePhoneStatusUI() {
+      const phoneInput = document.getElementById("custPhone");
+      const statusBadge = document.getElementById("custPhoneStatusBadge");
+      const verifyBtn = document.getElementById("verifyInlinePhoneBtn");
+      if (!phoneInput || !statusBadge) return;
+
+      const phone = phoneInput.value.trim().replace(/\D/g, "");
+      const verified = isPhoneVerified(phone);
+
+      if (verified && phone.length === 10) {
+        statusBadge.innerHTML = '<span style="color: #059669; font-weight: 800;">✓ Phone Verified</span>';
+        if (verifyBtn) {
+          verifyBtn.textContent = "Verified";
+          verifyBtn.style.background = "#059669";
+          verifyBtn.disabled = true;
+        }
+      } else {
+        statusBadge.innerHTML = '<span style="color: #d97706; font-weight: 800;">● Verification Required</span>';
+        if (verifyBtn) {
+          verifyBtn.textContent = "Verify";
+          verifyBtn.style.background = "var(--accent-color)";
+          verifyBtn.disabled = false;
+        }
+      }
+    }
+
+    function handlePhoneInputChange() {
+      updatePhoneStatusUI();
+    }
+
+    function triggerInlinePhoneVerification() {
+      const phoneInput = document.getElementById("custPhone");
+      const phone = phoneInput ? phoneInput.value.trim().replace(/\D/g, "") : "";
+      if (!phone || phone.length !== 10) {
+        showToast("Please enter a valid 10-digit mobile number to verify");
+        if (phoneInput) phoneInput.focus();
+        return;
+      }
+      if (isPhoneVerified(phone)) {
+        showToast("This mobile number is already verified!");
+        return;
+      }
+      openBuyOtpModal(phone, () => {
+        updatePhoneStatusUI();
+        showToast("Mobile number verified successfully!");
       });
-      document.getElementById('ageExit').addEventListener('click', () => {
-        window.location.href = 'https://www.google.com';
-      });
     }
 
-    // ============================================================
-    // NAVIGATION DRAWERS
-    // ============================================================
-    function toggleNavDrawer() {
-      const drawer = document.getElementById('navDrawer');
-      const hamburger = document.getElementById('hamburger');
-      drawer.classList.toggle('active');
-      hamburger.classList.toggle('active');
-    }
-    function toggleSidebarDrawer() {
-      const drawer = document.getElementById('sidebarDrawer');
-      drawer.classList.toggle('active');
-    }
+    function openBuyOtpModal(phone, onVerified) {
+      pendingBuyVerificationPhone = phone.replace(/\D/g, "");
+      onBuyOtpVerifiedSuccessCallback = onVerified;
 
-    // ============================================================
-    // HEADER SCROLL EFFECT
-    // ============================================================
-    function initHeaderScroll() {
-      const header = document.getElementById('mainHeader');
-      window.addEventListener('scroll', () => {
-        if (window.scrollY > 50) { header.classList.add('scrolled'); }
-        else { header.classList.remove('scrolled'); }
-      });
-    }
+      document.getElementById("buyOtpTargetPhone").textContent = "+91 " + pendingBuyVerificationPhone;
+      document.getElementById("buyOtpCodeInput").value = "";
+      document.getElementById("buyOtpModal").classList.add("active");
 
-    // ============================================================
-    // CUSTOM CURSOR
-    // ============================================================
-    function initCustomCursor() {
-      const cursor = document.getElementById('customCursor');
-      if (window.matchMedia('(pointer: coarse)').matches) return;
-      document.addEventListener('mousemove', (e) => {
-        cursor.style.left = e.clientX + 'px';
-        cursor.style.top = e.clientY + 'px';
-      });
-      document.querySelectorAll('a, button, .video-card, .carousel-card, .brutalist-item, .hamburger').forEach(el => {
-        el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
-        el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
-      });
-    }
-
-    // ============================================================
-    // PAGE TRANSITION
-    // ============================================================
-    function navigateTo(event, url) {
-      event.preventDefault();
-      const transition = document.getElementById('pageTransition');
-      transition.classList.add('active');
-      setTimeout(() => { window.location.href = url; }, 400);
-    }
-
-    // ============================================================
-    // TOAST SYSTEM
-    // ============================================================
-    function showToast(message, type) {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      toast.className = 'toast toast-' + type;
-      toast.textContent = message;
-      container.appendChild(toast);
-      requestAnimationFrame(() => toast.classList.add('show'));
-      setTimeout(() => {
-        toast.classList.remove('show');
-        setTimeout(() => toast.remove(), 400);
-      }, 3000);
-    }
-
-    // ============================================================
-    // TIME AGO FORMAT
-    // ============================================================
-    function timeAgo(timestamp) {
-      const t = translations[currentLang] || translations.en;
-      const now = Date.now();
-      const diff = now - timestamp;
-      const days = Math.floor(diff / 86400000);
-      if (days > 365) return Math.floor(days / 365) + 'y ' + t.ago;
-      if (days > 30) return Math.floor(days / 30) + 'mo ' + t.ago;
-      if (days > 0) return days + 'd ' + t.ago;
-      const hours = Math.floor(diff / 3600000);
-      if (hours > 0) return hours + 'h ' + t.ago;
-      const mins = Math.floor(diff / 60000);
-      if (mins > 0) return mins + 'm ' + t.ago;
-      return t.today;
-    }
-
-    // ============================================================
-    // FIREBASE DATA FETCHING
-    // ============================================================
-    let lastVideoKey = null;
-    let isLoadingMore = false;
-    let allVideos = [];
-    let activeBanner = null;
-
-    function loadBanner() {
-      db.ref('banners').orderByChild('active').equalTo(true).limitToFirst(1).once('value', snap => {
-        const data = snap.val();
-        if (data) {
-          const key = Object.keys(data)[0];
-          activeBanner = data[key];
-          const section = document.getElementById('bannerSection');
-          const img = document.getElementById('bannerImage');
-          const btn = document.getElementById('bannerBtn');
-          img.src = activeBanner.imageUrl;
-          btn.textContent = activeBanner.buttonName || 'Watch Now';
-          section.style.display = 'block';
+      startBuyOtpTimer();
+      sendOtpDevRequest(pendingBuyVerificationPhone).then(res => {
+        if (res.success) {
+          showToast("OTP sent to +91 " + pendingBuyVerificationPhone);
+        } else {
+          showToast(res.message || "Failed to send OTP. Please check phone number.");
         }
       });
     }
 
-    function handleBannerClick() {
-      if (activeBanner && activeBanner.linkUrl) {
-        window.open(activeBanner.linkUrl, '_blank');
+    function closeBuyOtpModal() {
+      document.getElementById("buyOtpModal").classList.remove("active");
+      if (buyOtpTimerInterval) clearInterval(buyOtpTimerInterval);
+    }
+
+    function startBuyOtpTimer() {
+      if (buyOtpTimerInterval) clearInterval(buyOtpTimerInterval);
+      buyOtpCountdownSeconds = 60;
+      const timerEl = document.getElementById("buyOtpTimerText");
+      const resendBtn = document.getElementById("buyOtpResendBtn");
+
+      resendBtn.disabled = true;
+      timerEl.textContent = `Resend code in ${buyOtpCountdownSeconds}s`;
+
+      buyOtpTimerInterval = setInterval(() => {
+        buyOtpCountdownSeconds--;
+        if (buyOtpCountdownSeconds <= 0) {
+          clearInterval(buyOtpTimerInterval);
+          timerEl.textContent = "Didn't receive code?";
+          resendBtn.disabled = false;
+        } else {
+          timerEl.textContent = `Resend code in ${buyOtpCountdownSeconds}s`;
+        }
+      }, 1000);
+    }
+
+    async function sendOtpDevRequest(phone) {
+      const formattedPhone = phone.startsWith("91") ? phone : ("91" + phone);
+      try {
+        const resp = await fetch("/api/otp/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone: formattedPhone })
+        });
+        const json = await resp.json();
+        if (resp.ok && json.success) {
+          return { success: true, messageId: json.messageId };
+        }
+      } catch (err) {}
+
+      try {
+        const directResp = await fetch("https://api.otp.dev/v1/verifications", {
+          method: "POST",
+          headers: {
+            "X-OTP-Key": OTP_API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            data: {
+              phone: formattedPhone,
+              channel: "sms",
+              sender: OTP_SENDER_NAME,
+              template: OTP_TEMPLATE_ID,
+              code_length: 6
+            }
+          })
+        });
+        const directData = await directResp.json();
+        if (directResp.ok && directData.data && directData.data.message_id) {
+          return { success: true, messageId: directData.data.message_id };
+        }
+        return { success: false, message: directData.errors?.[0]?.message || "Could not send OTP" };
+      } catch (err) {
+        return { success: false, message: "Network connection error while sending OTP" };
       }
     }
 
-    function createVideoCard(video, videoId, isSmall) {
-      const savedVideos = JSON.parse(localStorage.getItem('kaybo_saved') || '[]');
-      const isSaved = savedVideos.includes(videoId);
-      const t = translations[currentLang] || translations.en;
-      return `
-        <div class="video-card" onclick="goToVideo('${videoId}')">
-          <div class="video-card-thumbnail">
-            <div class="lqip-container">
-              <div class="lqip-blur" style="background:url('${video.thumbnail}') center/cover;"></div>
-              <img class="lqip-full" data-src="${video.thumbnail}" alt="${video.title}" onload="this.classList.add('loaded');this.previousElementSibling.classList.add('hidden')">
-            </div>
-            <span class="video-duration">${video.duration || '0:00'}</span>
+    async function verifyOtpDevRequest(phone, code) {
+      const formattedPhone = phone.startsWith("91") ? phone : ("91" + phone);
+      try {
+        const resp = await fetch("/api/otp/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone: formattedPhone, code })
+        });
+        const json = await resp.json();
+        if (resp.ok && json.success) {
+          return { success: true };
+        }
+      } catch (err) {}
+
+      try {
+        const url = `https://api.otp.dev/v1/verifications?code=${encodeURIComponent(code)}&phone=${encodeURIComponent(formattedPhone)}`;
+        const directResp = await fetch(url, {
+          method: "GET",
+          headers: { "X-OTP-Key": OTP_API_KEY }
+        });
+        const directData = await directResp.json();
+        if (directResp.ok && Array.isArray(directData.data) && directData.data.length > 0) {
+          return { success: true };
+        }
+        return { success: false, message: "Invalid OTP code. Please enter the correct 6-digit code." };
+      } catch (err) {
+        return { success: false, message: "Network error while verifying OTP" };
+      }
+    }
+
+    async function handleBuyResendOtp() {
+      if (!pendingBuyVerificationPhone) return;
+      const resendBtn = document.getElementById("buyOtpResendBtn");
+      resendBtn.disabled = true;
+      resendBtn.textContent = "Resending...";
+
+      const res = await sendOtpDevRequest(pendingBuyVerificationPhone);
+      resendBtn.textContent = "Resend OTP";
+
+      if (res.success) {
+        showToast("New OTP sent successfully");
+        startBuyOtpTimer();
+      } else {
+        resendBtn.disabled = false;
+        showToast(res.message || "Failed to resend OTP");
+      }
+    }
+
+    async function handleBuyVerifyAndSubmit() {
+      const codeInput = document.getElementById("buyOtpCodeInput");
+      const code = codeInput ? codeInput.value.trim() : "";
+      const btn = document.getElementById("buyOtpVerifySubmitBtn");
+      const btnText = document.getElementById("buyOtpVerifyBtnText");
+
+      if (!code || code.length !== 6) {
+        showToast("Please enter the 6-digit OTP code");
+        if (codeInput) codeInput.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btnText.textContent = "Verifying...";
+
+      const res = await verifyOtpDevRequest(pendingBuyVerificationPhone, code);
+      btn.disabled = false;
+      btnText.textContent = "Verify & Continue";
+
+      if (res.success) {
+        markPhoneAsVerified(pendingBuyVerificationPhone);
+        closeBuyOtpModal();
+        showToast("Mobile verified successfully!");
+        if (typeof onBuyOtpVerifiedSuccessCallback === "function") {
+          onBuyOtpVerifiedSuccessCallback();
+        }
+      } else {
+        showToast(res.message || "Invalid OTP code. Please try again.");
+        if (codeInput) codeInput.focus();
+      }
+    }
+
+    /* Buy Now Mode */
+    function getBuyNowItem() {
+      try {
+        if (localStorage.getItem("checkout_mode") !== "buynow") return null;
+        const raw = localStorage.getItem("buynow_item") || localStorage.getItem("buynow");
+        const item = raw ? JSON.parse(raw) : null;
+        if (item && item.id) return item;
+      } catch (e) {}
+      return null;
+    }
+
+    function getCheckoutSubtotal() {
+      return checkoutItems.reduce((s, i) => s + ((i.price || 0) * (parseInt(i.quantity) || 1)), 0);
+    }
+
+    function getCheckoutGrandTotal() {
+      const sub = getCheckoutSubtotal();
+      if (checkoutItems.length === 1 && checkoutItems[0].finalTotal != null) {
+        return Math.max(0, Number(checkoutItems[0].finalTotal) || sub);
+      }
+      return sub;
+    }
+
+    function loadCheckoutItems() {
+      const buyItem = getBuyNowItem();
+
+      if (buyItem) {
+        checkoutItems = [buyItem];
+        const backBtn = document.querySelector(".header-left .icon-btn");
+        if (backBtn) backBtn.href = "productdetails.html?id=" + encodeURIComponent(buyItem.id);
+      } else {
+        try {
+          checkoutItems = JSON.parse(localStorage.getItem("cart") || "[]");
+        } catch (e) {
+          checkoutItems = [];
+        }
+      }
+
+      if (checkoutItems.length === 0) {
+        checkoutItems = [{
+          id: "prod_1",
+          title: "Relaxed Fit Denim Jeans",
+          price: 1299,
+          size: "32",
+          quantity: 1,
+          image: "https://images.unsplash.com/photo-1542272604-780c96856592?w=800&q=80"
+        }];
+      }
+
+      renderOrderSummary();
+      loadSavedAddresses();
+    }
+
+    function renderOrderSummary() {
+      const container = document.getElementById("checkoutItemsList");
+      container.innerHTML = "";
+      let subtotal = 0;
+      let totalQty = 0;
+
+      checkoutItems.forEach(item => {
+        const qty = parseInt(item.quantity) || 1;
+        const line = (item.price || 0) * qty;
+        subtotal += line;
+        totalQty += qty;
+
+        const row = document.createElement("div");
+        row.className = "order-item-mini";
+        row.innerHTML = `
+          <img src="${item.image || 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=800&q=80'}" alt="${item.title}" class="mini-img">
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:12.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.title}</div>
+            <div style="font-size:11px; color:var(--text-muted);">Size: ${item.size || 'Standard'} &bull; Qty: ${qty}</div>
+            <div style="font-size:12px; font-weight:800;">&#8377;${line}</div>
           </div>
-          <div class="video-card-body">
-            <h3 class="video-card-title">${video.title}</h3>
-            <div class="video-card-meta">
-              <span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                ${formatNumber(video.views || 0)} ${t.views}
-              </span>
-              <span>${timeAgo(video.uploadDate || Date.now())}</span>
-              <button class="save-btn ${isSaved ? 'saved' : ''}" onclick="event.stopPropagation();toggleSave('${videoId}')" title="${isSaved ? t.saved : t.save}">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
+        `;
+        container.appendChild(row);
+      });
 
-    function formatNumber(num) {
-      if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-      if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-      return num.toString();
-    }
+      const grandTotal = getCheckoutGrandTotal();
+      const couponDiscount = Math.max(0, subtotal - grandTotal);
+      const dueAmount = Math.max(0, grandTotal - COD_ADVANCE_AMOUNT);
 
-    function goToVideo(videoId) {
-      const transition = document.getElementById('pageTransition');
-      transition.classList.add('active');
-      setTimeout(() => { window.location.href = 'videodets.html?id=' + videoId; }, 400);
-    }
-
-    function toggleSave(videoId) {
-      let saved = JSON.parse(localStorage.getItem('kaybo_saved') || '[]');
-      if (saved.includes(videoId)) {
-        saved = saved.filter(id => id !== videoId);
-        showToast('Removed from saved', 'warning');
-      } else {
-        saved.push(videoId);
-        showToast('Saved successfully', 'success');
+      document.getElementById("checkoutItemCount").textContent = totalQty;
+      document.getElementById("coSubtotalText").innerHTML = `&#8377;${subtotal}`;
+      const discountRow = document.getElementById("coDiscountRow");
+      if (discountRow) {
+        discountRow.style.display = couponDiscount > 0 ? "flex" : "none";
+        const discountVal = document.getElementById("coDiscountText");
+        if (discountVal) discountVal.innerHTML = `- &#8377;${couponDiscount}`;
       }
-      localStorage.setItem('kaybo_saved', JSON.stringify(saved));
-      loadVideos(true);
-    }
 
-    function loadVideos(reset) {
-      if (reset) {
-        lastVideoKey = null;
-        allVideos = [];
-        document.getElementById('videoGrid').innerHTML = '';
-      }
-      if (isLoadingMore) return;
-      isLoadingMore = true;
-      document.getElementById('infiniteLoader').classList.add('visible');
-
-      let query = db.ref('videos').orderByKey().limitToFirst(20);
-      if (lastVideoKey) query = db.ref('videos').orderByKey().startAfter(lastVideoKey).limitToFirst(20);
-
-      query.once('value', snap => {
-        const data = snap.val();
-        if (!data) {
-          isLoadingMore = false;
-          document.getElementById('infiniteLoader').classList.remove('visible');
-          return;
+      // COD advance / due rows in sidebar
+      const coAdvanceRow = document.getElementById("coAdvanceRow");
+      const coDueRow = document.getElementById("coDueRow");
+      if (coAdvanceRow && coDueRow) {
+        if (selectedPayment === "COD") {
+          coAdvanceRow.style.display = "flex";
+          coDueRow.style.display = "flex";
+          document.getElementById("coAdvanceText").innerHTML = `- &#8377;${COD_ADVANCE_AMOUNT}`;
+          document.getElementById("coDueText").innerHTML = `&#8377;${dueAmount}`;
+        } else {
+          coAdvanceRow.style.display = "none";
+          coDueRow.style.display = "none";
         }
-        const keys = Object.keys(data);
-        lastVideoKey = keys[keys.length - 1];
-        const grid = document.getElementById('videoGrid');
-        keys.forEach(key => {
-          const video = data[key];
-          video._id = key;
-          allVideos.push(video);
-          grid.innerHTML += createVideoCard(video, key);
-        });
-        initLazyLoading();
-        isLoadingMore = false;
-        document.getElementById('infiniteLoader').classList.remove('visible');
-      });
+      }
+
+      document.getElementById("coGrandTotalText").innerHTML = `&#8377;${grandTotal}`;
+      updateMobileBar();
     }
 
-    function loadCarousel() {
-      db.ref('videos').orderByChild('views').limitToLast(10).once('value', snap => {
-        const data = snap.val();
-        if (!data) return;
-        const wrapper = document.getElementById('carouselWrapper');
-        const keys = Object.keys(data).reverse();
-        keys.forEach(key => {
-          const video = data[key];
-          wrapper.innerHTML += `
-            <div class="carousel-card" onclick="goToVideo('${key}')">
-              <div class="carousel-thumb">
-                <img src="${video.thumbnail}" alt="${video.title}" loading="lazy">
-                <div class="carousel-play">
-                  <div class="carousel-play-icon">
-                    <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
-                  </div>
-                </div>
-              </div>
-              <div class="carousel-body">
-                <div class="carousel-title">${video.title}</div>
-                <div class="carousel-meta">${video.category || 'General'} &bull; ${video.duration || '0:00'}</div>
-              </div>
-            </div>
-          `;
-        });
-      });
+    /* Addresses Logic & Auto Pre-fill from index.html Bottom Sheet */
+    let userAddresses = [];
+    let selectedAddressId = null;
+    let editingAddressId = null;
+    let currentAddressType = "Home";
+
+    function getStoredProfile() {
+      try {
+        const p = JSON.parse(localStorage.getItem("user_profile") || "null");
+        if (p && (p.name || p.phone)) return p;
+      } catch (e) {}
+      try {
+        const a = JSON.parse(localStorage.getItem("user_address") || "null");
+        if (a && (a.name || a.phone)) return a;
+      } catch (e) {}
+      return null;
     }
 
-    function loadBrutalist() {
-      db.ref('videos').orderByChild('uploadDate').limitToLast(6).once('value', snap => {
-        const data = snap.val();
-        if (!data) return;
-        const grid = document.getElementById('brutalistGrid');
-        const keys = Object.keys(data).reverse();
-        keys.forEach(key => {
-          const video = data[key];
-          grid.innerHTML += `
-            <div class="brutalist-item" onclick="goToVideo('${key}')">
-              <img src="${video.thumbnail}" alt="${video.title}" loading="lazy">
-              <div class="brutalist-item-overlay">
-                <div class="brutalist-item-title">${video.title}</div>
-              </div>
-            </div>
-          `;
-        });
-      });
+    function checkVerifiedProfile() {
+      const profile = getStoredProfile();
+      if (profile && (profile.name || profile.phone)) {
+        const banner = document.getElementById("verifiedUserBanner");
+        const bName = document.getElementById("bannerUserName");
+        const bPhone = document.getElementById("bannerUserPhone");
+        if (banner) {
+          banner.style.display = "flex";
+          if (bName && profile.name) bName.textContent = profile.name;
+          if (bPhone && profile.phone) bPhone.textContent = "Verified Mobile: " + profile.phone + " • Ready for instant delivery";
+        }
+      }
     }
 
-    // ============================================================
-    // LAZY LOADING
-    // ============================================================
-    function initLazyLoading() {
-      const images = document.querySelectorAll('img[data-src]');
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const img = entry.target;
-            img.src = img.getAttribute('data-src');
-            img.removeAttribute('data-src');
-            observer.unobserve(img);
+    function selectAddressType(type) {
+      currentAddressType = type;
+      document.getElementById("typeBtnHome").classList.toggle("active", type === "Home");
+      document.getElementById("typeBtnWork").classList.toggle("active", type === "Work");
+      document.getElementById("typeBtnOther").classList.toggle("active", type === "Other");
+    }
+
+    function loadSavedAddresses() {
+      checkVerifiedProfile();
+      const profile = getStoredProfile();
+
+      try {
+        let stored = JSON.parse(localStorage.getItem("user_addresses") || "null");
+        if (!stored || !Array.isArray(stored) || stored.length === 0) {
+          const legacy = JSON.parse(localStorage.getItem("user_address") || "null");
+          const nameToUse = (legacy && legacy.name) || (profile && profile.name) || "";
+          const phoneToUse = (legacy && legacy.phone) || (profile && profile.phone) || "";
+
+          if (nameToUse || phoneToUse) {
+            stored = [{
+              id: "addr_1",
+              name: nameToUse,
+              phone: phoneToUse,
+              altPhone: (legacy && legacy.altPhone) || "",
+              pincode: (legacy && legacy.pincode) || "",
+              city: (legacy && legacy.city) || "",
+              street: (legacy && legacy.street) || "",
+              landmark: (legacy && legacy.landmark) || "",
+              state: (legacy && legacy.state) || "",
+              type: "Home",
+              isDefault: true
+            }];
+            localStorage.setItem("user_addresses", JSON.stringify(stored));
           }
+        }
+        userAddresses = stored || [];
+
+        if (db) {
+          db.ref(`users/${currentUserId}/addresses`).once("value", (snap) => {
+            const fbAddrs = snap.val();
+            if (fbAddrs && Array.isArray(fbAddrs) && fbAddrs.length > 0) {
+              userAddresses = fbAddrs;
+              localStorage.setItem("user_addresses", JSON.stringify(userAddresses));
+              initAddressSelection();
+            }
+          });
+        }
+      } catch (e) {
+        userAddresses = [];
+      }
+      initAddressSelection();
+    }
+
+    function initAddressSelection() {
+      if (userAddresses.length === 0) {
+        openAddressForm(null);
+        document.getElementById("savedAddressesContainer").innerHTML = "";
+      } else {
+        const def = userAddresses.find(a => a.isDefault);
+        selectedAddressId = def ? def.id : userAddresses[0].id;
+        renderAddressCards();
+      }
+    }
+
+    function renderAddressCards() {
+      const listContainer = document.getElementById("savedAddressesContainer");
+      const formPanel = document.getElementById("addressFormPanel");
+      formPanel.style.display = "none";
+      listContainer.innerHTML = "";
+
+      userAddresses.forEach(addr => {
+        const isSelected = addr.id === selectedAddressId;
+        const card = document.createElement("div");
+        card.className = "address-card" + (isSelected ? " selected" : "");
+        card.onclick = () => selectDeliveryAddress(addr.id);
+
+        const typeStr = (addr.type || "Home").toLowerCase();
+        let typeClass = typeStr === 'work' ? 'type-work' : (typeStr === 'other' ? 'type-other' : 'type-home');
+
+        card.innerHTML = `
+          ${isSelected ? `
+          <div class="addr-active-destination-bar">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Delivering to this Destination</span>
+          </div>` : ''}
+
+          <div class="addr-top-row">
+            <div class="addr-name-wrap">
+              <div class="addr-radio-indicator">
+                <div class="addr-radio-dot"></div>
+              </div>
+              <span class="addr-recipient-name">${addr.name || 'Recipient'}</span>
+            </div>
+            <div class="addr-badges">
+              <span class="addr-type-pill ${typeClass}">${addr.type || 'HOME'}</span>
+              ${addr.isDefault ? '<span class="addr-default-badge">Primary</span>' : ''}
+            </div>
+          </div>
+
+          <div class="addr-content-body">
+            <div class="addr-full-text">
+              ${[addr.street, addr.landmark, addr.city, addr.state].filter(Boolean).join(", ") || 'Address details being updated'}
+            </div>
+            ${addr.pincode || addr.city ? `
+            <div style="margin-top: 2px;">
+              <span class="addr-pincode-chip">&#128205; ${addr.city || addr.pincode}</span>
+            </div>` : ''}
+            <div class="addr-phone-row">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span>Mobile: <strong>${addr.phone}</strong></span>
+              ${isPhoneVerified(addr.phone) ? 
+                '<span style="color:#059669; font-weight:800; font-size:10.5px; background:#ecfdf5; padding:2px 7px; border-radius:9999px; border:1px solid #a7f3d0;">✓ Verified</span>' : 
+                `<button type="button" onclick="event.stopPropagation(); openBuyOtpModal('${addr.phone}', () => { renderAddressCards(); showToast('Mobile verified successfully!'); });" style="background:#fef3c7; color:#b45309; border:1px solid #fde68a; border-radius:9999px; padding:2px 8px; font-size:10.5px; font-weight:800; cursor:pointer;">Verify Now</button>`
+              }
+              ${addr.altPhone ? `<span style="color:var(--text-muted);">&bull; Alt: ${addr.altPhone}</span>` : ''}
+            </div>
+          </div>
+
+          ${!isSelected ? `
+          <button type="button" class="addr-deliver-here-btn" onclick="event.stopPropagation(); selectDeliveryAddress('${addr.id}')">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Deliver to this Address</span>
+          </button>` : ''}
+
+          <div class="addr-actions-grid">
+            <button type="button" class="addr-action-btn" onclick="event.stopPropagation(); openAddressForm('${addr.id}')">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              <span>Edit Address</span>
+            </button>
+            ${!addr.isDefault ? `
+            <button type="button" class="addr-action-btn" onclick="event.stopPropagation(); setAddressAsDefault('${addr.id}')">
+              <span>Set as Primary</span>
+            </button>` : ''}
+            ${userAddresses.length > 1 ? `
+            <button type="button" class="addr-action-btn delete" onclick="event.stopPropagation(); deleteAddress('${addr.id}')">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              <span>Delete</span>
+            </button>` : ''}
+          </div>
+        `;
+        listContainer.appendChild(card);
+      });
+    }
+
+    function selectDeliveryAddress(addrId) {
+      selectedAddressId = addrId;
+      const activeAddr = userAddresses.find(a => a.id === selectedAddressId);
+      if (activeAddr) localStorage.setItem("user_address", JSON.stringify(activeAddr));
+      renderAddressCards();
+      showToast("Address selected");
+    }
+
+    function setAddressAsDefault(addrId) {
+      userAddresses.forEach(a => a.isDefault = (a.id === addrId));
+      localStorage.setItem("user_addresses", JSON.stringify(userAddresses));
+      if (db) db.ref(`users/${currentUserId}/addresses`).set(userAddresses).catch(()=>{});
+      showToast("Primary address updated");
+      renderAddressCards();
+    }
+
+    function openAddressForm(addrId) {
+      editingAddressId = addrId;
+      const formPanel = document.getElementById("addressFormPanel");
+      const titleEl = document.getElementById("addrFormTitle");
+      const isEdit = Boolean(addrId);
+      const profile = getStoredProfile();
+
+      titleEl.textContent = isEdit ? "Edit Delivery Address" : "Add Delivery Address";
+      formPanel.style.display = "block";
+
+      if (isEdit) {
+        const addr = userAddresses.find(a => a.id === addrId);
+        if (addr) {
+          document.getElementById("custName").value = addr.name || "";
+          document.getElementById("custPhone").value = addr.phone || "";
+          document.getElementById("custAltPhone").value = addr.altPhone || "";
+          document.getElementById("custPincode").value = addr.pincode || "";
+          document.getElementById("custCity").value = addr.city || "";
+          document.getElementById("custStreet").value = addr.street || "";
+          document.getElementById("custLandmark").value = addr.landmark || "";
+          document.getElementById("custState").value = addr.state || "";
+          document.getElementById("custIsDefault").checked = Boolean(addr.isDefault);
+          selectAddressType(addr.type || "Home");
+        }
+      } else {
+        // PRE-FILL Name and Phone from index.html Bottom Sheet!
+        document.getElementById("custName").value = (profile && profile.name) ? profile.name : "";
+        document.getElementById("custPhone").value = (profile && profile.phone) ? profile.phone : "";
+        document.getElementById("custAltPhone").value = "";
+        document.getElementById("custPincode").value = "";
+        document.getElementById("custCity").value = "";
+        document.getElementById("custStreet").value = "";
+        document.getElementById("custLandmark").value = "";
+        document.getElementById("custState").value = "";
+        document.getElementById("custIsDefault").checked = userAddresses.length === 0;
+        selectAddressType("Home");
+      }
+      updatePhoneStatusUI();
+      formPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function cancelAddressForm() {
+      if (userAddresses.length === 0) {
+        showToast("Please save at least one delivery address");
+        return;
+      }
+      editingAddressId = null;
+      renderAddressCards();
+    }
+
+    let pincodeFetchTimer = null;
+    let lastFetchedPincode = "";
+
+    function setPincodeUIState(state) {
+      const pinInput  = document.getElementById("custPincode");
+      const procRow   = document.getElementById("pincodeProcessingRow");
+      const okRow     = document.getElementById("pincodeSuccessRow");
+      if (!pinInput || !procRow || !okRow) return;
+
+      pinInput.classList.remove("pincode-loading", "pincode-success", "pincode-error");
+      procRow.classList.remove("active");
+      okRow.classList.remove("active");
+
+      if (state === "loading") {
+        pinInput.classList.add("pincode-loading");
+        procRow.classList.add("active");
+      } else if (state === "success") {
+        pinInput.classList.add("pincode-success");
+        okRow.classList.add("active");
+        setTimeout(() => okRow.classList.remove("active"), 3500);
+      } else if (state === "error") {
+        pinInput.classList.add("pincode-error");
+      }
+    }
+
+    function handlePincodeAutoFill() {
+      const pinInput = document.getElementById("custPincode");
+      if (!pinInput) return;
+
+      const pin = pinInput.value.trim().replace(/\D/g, "");
+      pinInput.value = pin;
+
+      if (pincodeFetchTimer) clearTimeout(pincodeFetchTimer);
+
+      if (pin.length !== 6) {
+        lastFetchedPincode = "";
+        setPincodeUIState("idle");
+        return;
+      }
+      if (pin === lastFetchedPincode) return;
+
+      pincodeFetchTimer = setTimeout(() => fetchPincodeDetails(pin), 450);
+    }
+
+    async function fetchPincodeDetails(pin) {
+      const cityInput  = document.getElementById("custCity");
+      const stateInput = document.getElementById("custState");
+
+      setPincodeUIState("loading");
+
+      try {
+        const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
+        const data = await res.json();
+        if (data && data[0] && data[0].Status === "Success" && data[0].PostOffice && data[0].PostOffice.length > 0) {
+          const office = data[0].PostOffice[0];
+          const district = office.District || office.Block || "";
+          const block = office.Block || "";
+          if (cityInput)  cityInput.value  = (block && block !== district) ? block + ", " + district : district;
+          if (stateInput) stateInput.value = office.State || "";
+          lastFetchedPincode = pin;
+          setPincodeUIState("success");
+          const okText = document.getElementById("pincodeSuccessText");
+          if (okText) okText.textContent = (district || "Location") + ", " + (office.State || "") + " detected";
+        } else {
+          if (cityInput)  cityInput.value  = "";
+          if (stateInput) stateInput.value = "";
+          setPincodeUIState("error");
+          showToast("Invalid PIN code. Please check and re-enter.");
+        }
+      } catch (e) {
+        setPincodeUIState("error");
+        showToast("Could not fetch PIN details. Check internet & enter manually.");
+      }
+    }
+
+    function handleSaveAddress() {
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim().replace(/\D/g, "");
+      const altPhone = document.getElementById("custAltPhone").value.trim();
+      const pincode = document.getElementById("custPincode").value.trim();
+      const city = document.getElementById("custCity").value.trim();
+      const street = document.getElementById("custStreet").value.trim();
+      const landmark = document.getElementById("custLandmark").value.trim();
+      const state = document.getElementById("custState").value.trim();
+      const isDefault = document.getElementById("custIsDefault").checked || userAddresses.length === 0;
+
+      if (!name || !phone || !pincode || !city || !street || !landmark || !state) {
+        showToast("Please fill in all required fields (*)");
+        return;
+      }
+      if (!/^\d{10}$/.test(phone)) {
+        showToast("Please enter a valid 10-digit mobile number");
+        return;
+      }
+      if (!/^\d{6}$/.test(pincode)) {
+        showToast("Please enter a valid 6-digit PIN code");
+        return;
+      }
+
+      // Enforce Phone Number Verification before address save
+      if (!isPhoneVerified(phone)) {
+        showToast("Please verify your phone number via OTP to proceed");
+        openBuyOtpModal(phone, () => {
+          handleSaveAddress();
         });
-      }, { rootMargin: '200px' });
-      images.forEach(img => observer.observe(img));
-    }
+        return;
+      }
 
-    // ============================================================
-    // INFINITE SCROLL
-    // ============================================================
-    function initInfiniteScroll() {
-      window.addEventListener('scroll', () => {
-        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 1000) {
-          loadVideos(false);
+      if (isDefault) {
+        userAddresses.forEach(a => a.isDefault = false);
+      }
+
+      if (editingAddressId) {
+        const idx = userAddresses.findIndex(a => a.id === editingAddressId);
+        if (idx > -1) {
+          userAddresses[idx] = {
+            id: editingAddressId,
+            name, phone, altPhone, pincode, city, street, landmark, state,
+            type: currentAddressType, isDefault
+          };
+          selectedAddressId = editingAddressId;
         }
-      });
+        showToast("Address updated successfully");
+      } else {
+        const newId = "addr_" + Date.now();
+        userAddresses.push({
+          id: newId,
+          name, phone, altPhone, pincode, city, street, landmark, state,
+          type: currentAddressType, isDefault
+        });
+        selectedAddressId = newId;
+        showToast("Address saved successfully");
+      }
+
+      localStorage.setItem("user_addresses", JSON.stringify(userAddresses));
+      const activeAddr = userAddresses.find(a => a.id === selectedAddressId);
+      if (activeAddr) localStorage.setItem("user_address", JSON.stringify(activeAddr));
+      if (db) db.ref(`users/${currentUserId}/addresses`).set(userAddresses).catch(()=>{});
+
+      editingAddressId = null;
+      renderAddressCards();
     }
 
-    // ============================================================
-    // HERO ANIMATION
-    // ============================================================
-    function initHeroAnimation() {
-      setTimeout(() => {
-        document.getElementById('heroTitle').classList.add('visible');
-        document.getElementById('heroSubtitle').classList.add('visible');
-      }, 500);
+    function deleteAddress(addrId) {
+      if (!confirm("Are you sure you want to remove this address?")) return;
+      userAddresses = userAddresses.filter(a => a.id !== addrId);
+      if (selectedAddressId === addrId) {
+        selectedAddressId = userAddresses.length > 0 ? userAddresses[0].id : null;
+      }
+      localStorage.setItem("user_addresses", JSON.stringify(userAddresses));
+      if (db) db.ref(`users/${currentUserId}/addresses`).set(userAddresses).catch(()=>{});
+      showToast("Address deleted");
+      initAddressSelection();
     }
 
-    // ============================================================
-    // PARALLAX SCROLL
-    // ============================================================
-    function initParallax() {
-      const brutalistSection = document.getElementById('brutalistSection');
-      const brutalistText = document.getElementById('brutalistText');
-      const brutalistGrid = document.getElementById('brutalistGrid');
-      if (!brutalistSection) return;
-
-      window.addEventListener('scroll', () => {
-        const rect = brutalistSection.getBoundingClientRect();
-        const windowHeight = window.innerHeight;
-        if (rect.top < windowHeight && rect.bottom > 0) {
-          const progress = (windowHeight - rect.top) / (windowHeight + rect.height);
-          if (brutalistText) brutalistText.style.transform = `translateY(${progress * 80}px)`;
-          if (brutalistGrid) brutalistGrid.style.transform = `translateY(${-progress * 60}px)`;
+    /* ================= RAZORPAY PAYMENT + ORDER ================= */
+    function handlePlaceOrder() {
+      const formPanel = document.getElementById("addressFormPanel");
+      if (formPanel.style.display !== "none") {
+        const nameInput = document.getElementById("custName").value.trim();
+        if (nameInput) {
+          handleSaveAddress();
+          if (editingAddressId) return;
         }
-      });
+      }
+
+      if (!userAddresses || userAddresses.length === 0) {
+        showToast("Please add and save your delivery address");
+        goToStep(1);
+        openAddressForm(null);
+        return;
+      }
+
+      const activeAddress = userAddresses.find(a => a.id === selectedAddressId) || userAddresses[0];
+
+      // Enforce phone verification before placing order!
+      if (!isPhoneVerified(activeAddress.phone)) {
+        showToast("Phone verification is required before confirming the order.");
+        openBuyOtpModal(activeAddress.phone, () => {
+          handlePlaceOrder();
+        });
+        return;
+      }
+
+      const grandTotal = getCheckoutGrandTotal();
+      const isCod = selectedPayment === "COD";
+      const payAmount = isCod ? COD_ADVANCE_AMOUNT : grandTotal;
+
+      // Launch Razorpay - order confirms ONLY on payment success
+      openRazorpayPayment(activeAddress, payAmount, grandTotal, isCod);
     }
 
-    // ============================================================
-    // INITIALIZATION
-    // ============================================================
-    document.addEventListener('DOMContentLoaded', () => {
-      initDarkMode();
-      initAgeVerification();
-      initHeaderScroll();
-      initCustomCursor();
-      applyTranslations();
-      loadBanner();
-      loadVideos(true);
-      loadCarousel();
-      loadBrutalist();
-      initInfiniteScroll();
-      initHeroAnimation();
-      initParallax();
+    function openRazorpayPayment(activeAddress, payAmount, grandTotal, isCod) {
+      if (typeof Razorpay === "undefined") {
+        showToast("Payment gateway failed to load. Please check internet & refresh.");
+        return;
+      }
 
-      // Hide loader after initial load
-      setTimeout(() => {
-        document.getElementById('loaderOverlay').classList.add('hidden');
-      }, 1500);
+      const orderId = "ORD_" + Date.now().toString().slice(-6) + Math.random().toString(36).substring(2, 5).toUpperCase();
+      const dueAmount = Math.max(0, grandTotal - COD_ADVANCE_AMOUNT);
+
+      const btn = document.getElementById("placeOrderBtn");
+      const btnText = document.getElementById("placeOrderBtnText");
+      const originalBtnText = btnText.textContent;
+      btn.disabled = true;
+      btnText.textContent = "Opening Secure Payment...";
+
+      const options = {
+        key: RAZORPAY_KEY_ID,
+        amount: Math.round(payAmount * 100), // paise
+        currency: "INR",
+        name: "Mega Store",
+        description: isCod
+          ? "COD Order Advance Payment (₹" + COD_ADVANCE_AMOUNT + ")"
+          : "Full Online Payment for Order",
+        prefill: {
+          name: activeAddress.name || "",
+          contact: activeAddress.phone || ""
+        },
+        notes: {
+          orderId: orderId,
+          paymentMode: isCod ? "COD_PARTIAL" : "ONLINE_FULL",
+          orderTotal: String(grandTotal),
+          amountDueToDeliveryBoy: isCod ? String(dueAmount) : "0"
+        },
+        theme: { color: "#0f172a" },
+        modal: { ondismiss: function() {
+          btn.disabled = false;
+          btnText.textContent = originalBtnText;
+          showToast("Payment cancelled. Order not placed.");
+        }},
+        handler: function(response) {
+          // PAYMENT SUCCESS -> confirm order
+          finalizeOrder(orderId, activeAddress, grandTotal, isCod, response);
+        }
+      };
+
+      try {
+        const rzp = new Razorpay(options);
+        rzp.on("payment.failed", function(resp) {
+          btn.disabled = false;
+          btnText.textContent = originalBtnText;
+          showToast("Payment failed: " + (resp.error && resp.error.description ? resp.error.description : "Please try again"));
+        });
+        rzp.open();
+      } catch (e) {
+        btn.disabled = false;
+        btnText.textContent = originalBtnText;
+        showToast("Could not open payment gateway. Please try again.");
+      }
+    }
+
+    function finalizeOrder(orderId, activeAddress, grandTotal, isCod, razorpayResponse) {
+      const dueAmount = Math.max(0, grandTotal - COD_ADVANCE_AMOUNT);
+      const paymentId = razorpayResponse && razorpayResponse.razorpay_payment_id ? razorpayResponse.razorpay_payment_id : "PAY_" + Date.now();
+
+      const orderPayload = {
+        orderId,
+        userId: currentUserId,
+        items: checkoutItems,
+        totalAmount: grandTotal,
+        paymentMethod: isCod ? "COD_PARTIAL_ADVANCE" : "ONLINE_UPI",
+        paymentStatus: isCod ? "PARTIAL_PAID" : "PAID",
+        paymentDetails: isCod ? {
+          gateway: "Razorpay",
+          advancePaid: COD_ADVANCE_AMOUNT,
+          amountDue: dueAmount,
+          currency: "INR",
+          razorpayPaymentId: paymentId,
+          instructions: "₹" + COD_ADVANCE_AMOUNT + " advance paid online. Balance ₹" + dueAmount + " payable to delivery boy (cash/UPI) upon delivery."
+        } : {
+          gateway: "Razorpay",
+          paidAmount: grandTotal,
+          amountDue: 0,
+          currency: "INR",
+          razorpayPaymentId: paymentId,
+          instructions: "Full payment received online. Nothing to pay on delivery."
+        },
+        address: activeAddress,
+        orderStatus: "Processing",
+        createdAt: Date.now()
+      };
+
+      if (db) {
+        const updates = {};
+        updates[`orders/${orderId}`] = orderPayload;
+        updates[`users/${currentUserId}/orders/${orderId}`] = orderPayload;
+        updates[`users/${currentUserId}/cart`] = [];
+        db.ref().update(updates).catch((err)=>console.warn("Firebase save error:", err));
+      }
+
+      let myOrders = JSON.parse(localStorage.getItem("my_orders") || "[]");
+      myOrders.unshift(orderPayload);
+      localStorage.setItem("my_orders", JSON.stringify(myOrders));
+      localStorage.removeItem("cart");
+      localStorage.removeItem("buynow_item");
+      localStorage.removeItem("buynow");
+      localStorage.removeItem("checkout_mode");
+
+      // Success modal content
+      document.getElementById("successOrderIdDisplay").textContent = orderId;
+      document.getElementById("successPaymentInfo").innerHTML = isCod
+        ? "Advance ₹" + COD_ADVANCE_AMOUNT + " received &bull; Balance <strong style='color:var(--sale-red);'>₹" + dueAmount + "</strong> pay karein delivery boy ko &bull; Delivery in 4-6 days"
+        : "Full payment ₹" + grandTotal + " received &bull; Estimated delivery in 4-6 business days";
+      document.getElementById("orderSuccessModal").classList.add("active");
+
+      const btn = document.getElementById("placeOrderBtn");
+      if (btn) {
+        btn.disabled = false;
+        btn.querySelector("span").textContent = originalBtnTextSafe();
+      }
+    }
+
+    function originalBtnTextSafe() {
+      if (selectedPayment === "COD") return "Pay \u20B9" + COD_ADVANCE_AMOUNT + " Advance & Place Order";
+      return "Pay \u20B9" + getCheckoutGrandTotal() + " Online & Place Order";
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadCheckoutItems();
+      goToStep(1);
+      selectPaymentMethod("COD");
     });
   </script>
 </body>
